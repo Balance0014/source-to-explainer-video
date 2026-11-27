@@ -1,6 +1,6 @@
-# Source to Motion
+# Source to Motion: turn a repo or document into an explainer video
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · by [Balance Zhao](https://x.com/balance0014)
 
 **Turn a project link or document into a short, original motion video. Keep the numbers honest.**
 
@@ -120,6 +120,26 @@ For the Chinese sample, use `examples/pulse-atlas-zh/scene.py`, `examples/pulse-
 
 Read the [privacy notes](PRIVACY.md) before using private sources, and use the [showcase issue form](https://github.com/Balance0014/source-to-explainer-video/issues/new/choose) only for material you can publish.
 
+## FAQ
+
+**Can it turn a GitHub repo into a video?**  
+Yes. Give your agent the repo URL. `scripts/ingest.py` reads the repo page (it also reads websites, PDF, DOCX, text files and, with Tesseract, images), the agent works out how the product works, and the video is rendered on your machine with FFmpeg. Every number on screen has to match an excerpt from the source.
+
+**Is it an AI explainer video generator?**  
+It's an agent skill, not a hosted generator. Your coding agent does the research and writes the animation, and the scripts render and check it locally. The scripts make no model API calls and need no API key; optional image generation uses your own agent's access.
+
+**How does it keep numbers on screen accurate?**  
+Each on-screen claim is bound to an exact source excerpt in `facts.json`, and `scripts/verify.py` rejects a missing excerpt or a number that isn't in the source. It can't judge meaning, so the agent still checks units and attribution.
+
+**Does it add a voiceover?**  
+No. Output is H.264 motion graphics with an optional original music bed made by `scripts/sound.py`.
+
+**How long are the videos?**  
+8 to 20 seconds by default.
+
+**Which agents does it work with?**  
+The install steps here are for Codex. The skill needs an agent that can run local Python; other agents aren't documented yet.
+
 ## Development
 
 ```bash
@@ -130,4 +150,13 @@ Licensed under MIT. The bundled Chinese sample font retains its [SIL Open Font L
 
 ---
 
-**More from [Balance Zhao](https://github.com/Balance0014):** [Post-quantum blockchain map](https://github.com/Balance0014/post-quantum-blockchains) (open for submissions) · [claim-check](https://github.com/Balance0014/claude-code-claim-check) · [when-to-clear](https://github.com/Balance0014/claude-code-when-to-clear) · [one-person-ai-company](https://github.com/Balance0014/one-person-ai-company) · [telegram-rug-checker](https://github.com/Balance0014/telegram-rug-checker)
+<!-- more-from:start -->
+## More from Balance Zhao
+
+Open-source tools by [Balance Zhao](https://github.com/Balance0014), an AI and crypto creator who researches post-quantum blockchains. New tools are posted on [X @balance0014](https://x.com/balance0014).
+
+- **Crypto research:** [Post-quantum blockchain map](https://github.com/Balance0014/post-quantum-blockchains) · [Rug-pull and honeypot checker bot for Telegram](https://github.com/Balance0014/telegram-rug-checker) · [Bitcoin and economic cycle dashboard](https://github.com/Balance0014/cycle-board-public)
+- **Claude Code and AI agents:** [Claude Code Stop hook that checks "done" claims](https://github.com/Balance0014/claude-code-claim-check) · [Claude Code token usage report and /clear reminder](https://github.com/Balance0014/claude-code-when-to-clear) · [One-person AI company playbook](https://github.com/Balance0014/one-person-ai-company)
+- **AI video and content:** **Explainer video skill for coding agents** (this repo) · [AI pet video storyboard skill](https://github.com/Balance0014/ai-pet-short-video-director) · [Translate English videos to Chinese subtitles](https://github.com/Balance0014/video-translation-x-post) · [Trending GitHub projects to X posts](https://github.com/Balance0014/github-to-x-posts)
+- **Finding users:** [Reddit lead finder Chrome extension](https://github.com/Balance0014/reddit-lead-finder)
+<!-- more-from:end -->
