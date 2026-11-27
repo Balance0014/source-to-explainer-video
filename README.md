@@ -4,15 +4,15 @@
 
 **Turn a project link or document into a short, original motion video. Keep the numbers honest.**
 
+Source to Motion (published here as `source-to-explainer-video`) is an open-source **agent skill** for making short explainer videos, not a hosted video service. It's for people who need a short video about a repo, product, or document and want every number on screen to match the source. Give your coding agent a GitHub repo, product site, PDF, Word document, or brief. The agent researches how the product works, chooses an original visual mechanism, writes an editable animation, renders the MP4 locally, and records displayed facts against source excerpts.
+
 [![Animated excerpts from four different content-directed films](media/showreel.gif)](examples/director-tests/README.md)
 
 [Watch the content-directed films](examples/director-tests/README.md) · [First-generation GitHub films](examples/SHOWCASE.md) · [看中文仪表盘](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pulse-atlas-zh-preview.mp4)
 
 The [first-generation gallery](examples/SHOWCASE.md) remains available for comparison.
 
-Source to Motion is an open-source **agent skill**, not a hosted video service. Give your coding agent a GitHub repo, product site, PDF, Word document, or brief. The agent researches how the product works, chooses an original visual mechanism, writes an editable animation, renders the MP4 locally, and records displayed facts against source excerpts.
-
-It provides a repeatable research and production workflow, source extraction, a fact manifest, local Pillow or optional browser-canvas rendering with FFmpeg, procedural audio, and a verification script. The [content-directed tests](examples/director-tests/README.md) exercise dependency traversal, analytical data flow, a private device mesh, builder-signal discovery, and recursive code search as different visual systems. The earlier six GitHub films share a dashboard composition and remain available as a first-generation baseline; they do not by themselves prove broad style diversity.
+The skill provides a repeatable research and production workflow, source extraction, a fact manifest, local Pillow or optional browser-canvas rendering with FFmpeg, procedural audio, and a verification script. The [content-directed tests](examples/director-tests/README.md) exercise dependency traversal, analytical data flow, a private device mesh, builder-signal discovery, and recursive code search as different visual systems. The earlier six GitHub films share a dashboard composition and remain available as a first-generation baseline; they do not by themselves prove broad style diversity.
 
 ## Try it with Codex
 

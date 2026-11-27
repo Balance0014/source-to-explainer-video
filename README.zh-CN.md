@@ -4,13 +4,13 @@
 
 **给一个项目链接或文档，做出有真实动态、数字有出处的短视频。**
 
+Source to Motion（仓库名 `source-to-explainer-video`）是一套开源的 **Agent Skill + 本地视频工具**，用来做讲解短视频（explainer video），不是云端视频服务。适合要给仓库、产品或文档做一支短视频、又要画面上每个数字都对得上原文的人。把 GitHub 仓库、产品网站、PDF、Word 或产品简介交给自己的 Codex，Agent 先研究产品与行业，弄清真实的“输入 → 工作过程 → 输出”，再设计与内容匹配的动态画面、编写可编辑动画、在本机渲染 MP4，并把画面上的产品事实和原文对应起来。
+
 [![四支内容驱动短片的动态片段](media/showreel.gif)](examples/director-tests/README.md)
 
 [看新版内容驱动样片](examples/director-tests/README.md) · [看第一代 GitHub 样片](examples/SHOWCASE.md) · [看中文仪表盘](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pulse-atlas-zh-preview.mp4)
 
 [第一代六个 GitHub 案例图集](examples/SHOWCASE.md)保留供对照。
-
-Source to Motion 是一套开源的 **Agent Skill + 本地视频工具**。把 GitHub 仓库、产品网站、PDF、Word 或产品简介交给自己的 Codex，Agent 先研究产品与行业，弄清真实的“输入 → 工作过程 → 输出”，再设计与内容匹配的动态画面、编写可编辑动画、在本机渲染 MP4，并把画面上的产品事实和原文对应起来。
 
 [新版五条内容驱动样片](examples/director-tests/README.md)分别表现依赖关系遍历、文件进入 SQL 查询、设备建立私有连接、开发者信号形成机会，以及递归代码搜索。原有六个 GitHub 案例虽然中心物体不同，仍共用一套周边面板布局；它们保留为第一代对照，不能单独证明 Skill 已具备广泛的视觉风格能力。
 
