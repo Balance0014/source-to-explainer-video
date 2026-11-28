@@ -4,10 +4,10 @@
 
 **想给项目做一支短视频，又不想在剪辑软件里耗一天、也不想画面上冒出文档里没有的说法？这个技能让 Claude Code 或 Codex 从你的 README 和文档里逐字引用画面上的每一条事实，把产品怎么工作做成动画，在你自己的电脑上渲染出 MP4。**
 
-[![演示：技能读取 MarkItDown 的 README，把七处原文摘进 facts.json，渲染一支 30 秒讲解片，最后把画面上的每一行和 README 原文逐条对照](media/demo-markitdown.gif)](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/markitdown-demo-preview.mp4)
+[![演示：技能读取一个抗量子区块链追踪项目的 README，把七处原文摘进 facts.json，渲染一支 30 秒讲解片，最后把画面上的每一行和 README 原文逐条对照](media/demo-post-quantum.gif)](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pq-tracker-demo-preview.mp4)
 
-▶ [看带声音的 30 秒 MP4](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/markitdown-demo-preview.mp4) · [怎么做出来的：提示词、事实清单、场景文件](examples/markitdown/README.md)
-用 Claude Code 根据公开的 [microsoft/markitdown](https://github.com/microsoft/markitdown) README 制作。非官方演示，与微软无关。
+▶ [看带声音的 30 秒 MP4](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pq-tracker-demo-preview.mp4) · [怎么做出来的：提示词、事实清单、场景文件](examples/post-quantum-tracker/README.md)
+用 Claude Code 根据同一作者的 [Post-Quantum Blockchains](https://github.com/Balance0014/post-quantum-blockchains)（区块链抗量子进度表）的 README 制作。
 
 一行命令同时装到 Claude Code 和 Codex：
 

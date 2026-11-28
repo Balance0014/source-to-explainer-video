@@ -4,10 +4,10 @@
 
 **Need a short video of your project without a day in a video editor, or claims on screen your docs never made? This skill has Claude Code or Codex quote every on-screen fact from your README or docs, animate how the product works, and render the MP4 on your own machine.**
 
-[![Demo: the skill reads the MarkItDown README, quotes seven facts into facts.json, renders a 30-second explainer, then shows each on-screen line beside its exact README quote](media/demo-markitdown.gif)](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/markitdown-demo-preview.mp4)
+[![Demo: the skill reads the README of a post-quantum blockchain tracker, quotes seven facts into facts.json, renders a 30-second explainer, then shows each on-screen line beside its exact README quote](media/demo-post-quantum.gif)](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pq-tracker-demo-preview.mp4)
 
-▶ [Watch the 30-second MP4 with sound](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/markitdown-demo-preview.mp4) · [How it was made: prompt, facts, scene](examples/markitdown/README.md)
-Made with Claude Code from the public [microsoft/markitdown](https://github.com/microsoft/markitdown) README. Unofficial demo, not affiliated with Microsoft.
+▶ [Watch the 30-second MP4 with sound](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pq-tracker-demo-preview.mp4) · [How it was made: prompt, facts, scene](examples/post-quantum-tracker/README.md)
+Made with Claude Code from the README of [Post-Quantum Blockchains](https://github.com/Balance0014/post-quantum-blockchains), a source-checked tracker by the same author.
 
 If it saves you an afternoon in a video editor, a star helps others find it.
 
@@ -77,9 +77,9 @@ The verifier is a guardrail, not a fact-checking oracle. It finds exact excerpts
 
 ## Examples
 
-### MarkItDown: the skill's own steps, start to finish
+### Post-Quantum Blockchains: the skill's own steps, start to finish
 
-The [demo at the top](examples/markitdown/README.md) is a 30-second, 16:9 film made with Claude Code from the commit-pinned [microsoft/markitdown](https://github.com/microsoft/markitdown) README. It shows the whole run: the README excerpt, the seven quotes lifted into `facts.json`, the film itself (documents cross a plane and come out as Markdown, keeping headings, lists, tables and links), and a check that sets each on-screen line beside its exact quote. Its [facts](examples/markitdown/facts.json), [direction brief](examples/markitdown/direction.md) and [editable scene](examples/markitdown/scene.html) are in the repository.
+The [demo at the top](examples/post-quantum-tracker/README.md) is a 30-second, 16:9 film made with Claude Code from the commit-pinned README of [Post-Quantum Blockchains](https://github.com/Balance0014/post-quantum-blockchains), a source-checked map of post-quantum cryptography in blockchains by the same author. It shows the whole run: the README excerpt, the seven quotes lifted into `facts.json`, the film itself (claim cards meet a gate that only public primary sources pass, then fold into a map of 25 projects), and a check that sets each on-screen line beside its exact quote. Its [facts](examples/post-quantum-tracker/facts.json), [direction brief](examples/post-quantum-tracker/direction.md) and [editable scene](examples/post-quantum-tracker/scene.html) are in the repository.
 
 ### Content-directed stress tests
 
@@ -163,7 +163,7 @@ No. Output is H.264 motion graphics with an optional original music bed made by 
 8 to 20 seconds by default.
 
 **Which agents does it work with?**  
-Claude Code and Codex. The one-line install above sets it up for both, and the MarkItDown demo was made with Claude Code. Any agent that can read a `SKILL.md` and run local Python can follow the same steps.
+Claude Code and Codex. The one-line install above sets it up for both, and the post-quantum tracker demo was made with Claude Code. Any agent that can read a `SKILL.md` and run local Python can follow the same steps.
 
 ## Development
 

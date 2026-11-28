@@ -1,0 +1,200 @@
+{
+  "source": "https://github.com/Balance0014/post-quantum-blockchains (branch pages-tracker)",
+  "source_language": "en",
+  "output_language": "en",
+  "snapshot_at_utc": "2026-11-28T07:31:42+00:00",
+  "facts": [
+    {
+      "id": "name",
+      "display": "Post-Quantum Blockchains",
+      "evidence": "# Post-Quantum Blockchains",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "hero",
+      "display": "A source-checked map of post-quantum cryptography in blockchains",
+      "evidence": "A continuously maintained, source-checked map of post-quantum cryptography in blockchains",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "scope",
+      "display": "Which networks use it, for what, and with which limits",
+      "evidence": "which networks use it, for what, and with which limits",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "coverage",
+      "display": "CoinGecko top 100 chains plus post-quantum chains, rated stage 0 to 5",
+      "evidence": "every chain in the CoinGecko top 100 with its own network, plus the post-quantum chains, rated from stage 0 to 5",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "rule",
+      "display": "Every claim needs a public primary source",
+      "evidence": "every claim needs a public primary source",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "src_release",
+      "display": "release notes",
+      "evidence": "such as release notes, a specification, governance records or code pinned to a commit",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "src_spec",
+      "display": "a specification",
+      "evidence": "such as release notes, a specification, governance records or code pinned to a commit",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "src_gov",
+      "display": "governance records",
+      "evidence": "such as release notes, a specification, governance records or code pinned to a commit",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "src_code",
+      "display": "code pinned to a commit",
+      "evidence": "such as release notes, a specification, governance records or code pinned to a commit",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "not_enough",
+      "display": "An announcement or press coverage isn't enough on its own",
+      "evidence": "An announcement or press coverage isn't enough on its own.",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "src_announce",
+      "display": "announcement",
+      "evidence": "An announcement or press coverage isn't enough on its own.",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "src_press",
+      "display": "press coverage",
+      "evidence": "An announcement or press coverage isn't enough on its own.",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "status",
+      "display": "On by default, opt-in, testnet, demo or planned",
+      "evidence": "a clear status: on by default, opt-in, testnet, demo or planned",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "st_default",
+      "display": "on by default",
+      "evidence": "a clear status: on by default, opt-in, testnet, demo or planned",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "st_optin",
+      "display": "opt-in",
+      "evidence": "a clear status: on by default, opt-in, testnet, demo or planned",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "st_testnet",
+      "display": "testnet",
+      "evidence": "a clear status: on by default, opt-in, testnet, demo or planned",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "checked",
+      "display": "Every entry shows the date it was last checked",
+      "evidence": "every entry shows the date it was last checked",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "file",
+      "display": "data/projects.json",
+      "evidence": "[JSON](data/projects.json)",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "total",
+      "display": "25 listed projects",
+      "evidence": "Across the 25 listed projects (data as of November 27, 2026)",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "asof",
+      "display": "Data as of November 27, 2026",
+      "evidence": "Across the 25 listed projects (data as of November 27, 2026)",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "default",
+      "display": "20 of the 25 use a post-quantum scheme on their default transaction path",
+      "evidence": "**20 of the 25** use a post-quantum scheme on their default transaction path",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "optin",
+      "display": "4 offer it only as an opt-in account, lock or demo",
+      "evidence": "**4** offer it only as an opt-in account, lock or demo: Nexus, Starknet, Algorand and Nervos CKB",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "n_nexus",
+      "display": "Nexus",
+      "evidence": "**4** offer it only as an opt-in account, lock or demo: Nexus, Starknet, Algorand and Nervos CKB",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "n_starknet",
+      "display": "Starknet",
+      "evidence": "**4** offer it only as an opt-in account, lock or demo: Nexus, Starknet, Algorand and Nervos CKB",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "n_algorand",
+      "display": "Algorand",
+      "evidence": "**4** offer it only as an opt-in account, lock or demo: Nexus, Starknet, Algorand and Nervos CKB",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "n_ckb",
+      "display": "Nervos CKB",
+      "evidence": "**4** offer it only as an opt-in account, lock or demo: Nexus, Starknet, Algorand and Nervos CKB",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "testnet",
+      "display": "1 isn't on mainnet yet: QANplatform (testnet)",
+      "evidence": "**1** isn't on mainnet yet: QANplatform (testnet)",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "n_qan",
+      "display": "QANplatform",
+      "evidence": "**1** isn't on mainnet yet: QANplatform (testnet)",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "badge",
+      "display": "Algorand: post-quantum stage 4 of 5",
+      "evidence": "Algorand: post-quantum stage 4 of 5",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "submit",
+      "display": "Projects can submit themselves",
+      "evidence": "Projects can submit themselves",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "limit",
+      "display": "Not a security ranking or a price signal",
+      "evidence": "It isn't a security ranking or a price signal.",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    },
+    {
+      "id": "repo",
+      "display": "github.com/Balance0014/post-quantum-blockchains",
+      "evidence": "https://github.com/Balance0014/post-quantum-blockchains/issues/new?template=new-project.yml",
+      "locator": "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/1f3dfeecff9e7d42a294dfa2883637268a0e17b2/README.md"
+    }
+  ]
+}
