@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.3 — 2026-11-28
+
+- Added a 30-second, 16:9 MarkItDown demo that shows the whole run: README excerpt, quotes lifted into `facts.json`, the film, and each on-screen line beside its source quote. Made with Claude Code from the commit-pinned README; 24 facts pass `verify.py`.
+- README: new first screen with the demo, a one-line install for Claude Code and Codex, and what the skill is, who it's for and how it differs.
+- `preview_browser.py` now sizes the page to the scene, so 16:9 scenes wider than 1080 px are no longer cropped in preview frames.
+
 ## v0.3.2 — 2026-10-09
 
 - Split the installable skill into a small package within the same repository. The main branch keeps the case-study gallery; the `skill-only` branch carries just the instructions, runtime scripts, references, dependencies, and fonts.

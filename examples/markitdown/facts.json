@@ -1,0 +1,152 @@
+{
+  "source": "https://github.com/microsoft/markitdown",
+  "source_language": "en",
+  "output_language": "en",
+  "snapshot_at_utc": "2026-11-28T06:59:16+00:00",
+  "facts": [
+    {
+      "id": "name",
+      "display": "MarkItDown",
+      "evidence": "MarkItDown is a lightweight Python utility",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "hero",
+      "display": "Files in, Markdown out",
+      "evidence": "converting various files to Markdown",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "purpose",
+      "display": "For LLMs and text analysis pipelines",
+      "evidence": "for use with LLMs and related text analysis pipelines",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "structure",
+      "display": "Keeps headings, lists, tables, links",
+      "evidence": "preserving important document structure and content as Markdown (including: headings, lists, tables, links, etc.)",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "headings",
+      "display": "HEADINGS",
+      "evidence": "headings, lists, tables, links",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "lists",
+      "display": "LISTS",
+      "evidence": "headings, lists, tables, links",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "tables",
+      "display": "TABLES",
+      "evidence": "headings, lists, tables, links",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "links",
+      "display": "LINKS",
+      "evidence": "headings, lists, tables, links",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "fmt_pdf",
+      "display": "PDF",
+      "evidence": "- PDF",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "fmt_pptx",
+      "display": "PowerPoint",
+      "evidence": "- PowerPoint",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "fmt_docx",
+      "display": "Word",
+      "evidence": "- Word",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "fmt_xlsx",
+      "display": "Excel",
+      "evidence": "- Excel",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "fmt_img",
+      "display": "Images",
+      "evidence": "Images (EXIF metadata and captioning)",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "fmt_audio",
+      "display": "Audio",
+      "evidence": "Audio (EXIF metadata and speech transcription)",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "fmt_html",
+      "display": "HTML",
+      "evidence": "- HTML",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "fmt_text",
+      "display": "CSV, JSON, XML",
+      "evidence": "Text-based formats (CSV, JSON, XML)",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "fmt_zip",
+      "display": "ZIP",
+      "evidence": "ZIP files (iterates over contents)",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "fmt_yt",
+      "display": "YouTube URLs",
+      "evidence": "- YouTube URLs",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "fmt_epub",
+      "display": "EPub",
+      "evidence": "- EPubs",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "cli",
+      "display": "markitdown path-to-file.pdf > document.md",
+      "evidence": "markitdown path-to-file.pdf > document.md",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "install",
+      "display": "pip install 'markitdown[all]'",
+      "evidence": "pip install 'markitdown[all]'",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "tokens",
+      "display": "Markdown is token-efficient",
+      "evidence": "Markdown conventions are also highly token-efficient",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "limit",
+      "display": "Not aimed at high-fidelity conversion for people",
+      "evidence": "may not be the best option for high-fidelity document conversions for human consumption",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    },
+    {
+      "id": "web",
+      "display": "Image captions and audio transcripts use web services",
+      "evidence": "Image captioning and speech transcription rely on web-hosted services",
+      "locator": "https://raw.githubusercontent.com/microsoft/markitdown/ed178952a6672abdfd35b5f9e76a80b6cefc086e/README.md"
+    }
+  ]
+}
