@@ -2,7 +2,7 @@
 
 ## v0.3.3 — 2026-11-28
 
-- Added a 30-second, 16:9 demo made from the README of Post-Quantum Blockchains, a source-checked tracker by the same author. It shows the whole run: README excerpt, quotes lifted into `facts.json`, the film, and each on-screen line beside its source quote. Made with Claude Code from the commit-pinned README; 32 facts pass `verify.py`.
+- Added a 30-second, 16:9 demo made from the README of Post-Quantum Blockchains, a source-checked tracker by the same author. It shows the whole run: README excerpt, quotes lifted into `facts.json`, the film, and each on-screen line beside its source quote. Made with Claude Code from the commit-pinned README; 29 facts pass `verify.py`.
 - README: new first screen with the demo, a one-line install for Claude Code and Codex, and what the skill is, who it's for and how it differs.
 - `preview_browser.py` now sizes the page to the scene, so 16:9 scenes wider than 1080 px are no longer cropped in preview frames.
 

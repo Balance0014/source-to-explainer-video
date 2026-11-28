@@ -31,6 +31,10 @@ function fit(s,size,maxW,weight=500,fam=SG){if(tw(s,size,weight,fam)<=maxW)retur
 function fitSize(s,size,minSize,maxW,weight=500,fam=SG){while(size>minSize&&tw(s,size,weight,fam)>maxW)size-=1;return size;}
 function wrap(s,size,maxW,weight=500){const w=s.split(' ');const lines=[];let cur='';
   for(const x of w){const n=cur?cur+' '+x:x;if(cur&&tw(n,size,weight)>maxW){lines.push(cur);cur=x;}else cur=n;}if(cur)lines.push(cur);return lines;}
+// draw wrapped lines; the leading count (e.g. "3 of the 43") is coloured, taken from the fact text itself
+function leadLines(s,x,y,size,maxW,lh,re,col,alpha){const lines=wrap(s,size,maxW,600),m=s.match(re),lead=m?m[0]:'';
+  lines.forEach((l,j)=>{if(j===0&&lead&&l.startsWith(lead)){txt(lead,x,y,{size,weight:700,color:col,alpha});txt(l.slice(lead.length),x+tw(lead,size,700),y+j*lh,{size,weight:600,alpha});}
+    else txt(l,x,y+j*lh,{size,weight:600,alpha});});return lines.length;}
 function rr(x,y,w,h,r,fill,stroke,sw=1.5){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=sw;c.stroke();}}
 function bar(x,y,w,h,col,a=1){rr(x,y,w,h,h/2,rgba(col,a));}
 function tick(x,y,r,col=C.green){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=rgba(col,1);c.fill();
@@ -83,36 +87,38 @@ function rail(t){
 }
 
 // ---------- act 1: source -> facts ----------
+const COMMIT='c683fb2';
 const PROMPT_A='Make a 30-second explainer video from ',PROMPT_B='github.com/Balance0014/post-quantum-blockchains';
-// Verbatim README excerpts at commit 1f3dfee on branch pages-tracker ("…" marks omitted text).
+// Verbatim README excerpts on branch pages-tracker ("…" marks omitted text).
 const README=['# Post-Quantum Blockchains','',
  'A continuously maintained, source-checked map of',
  'post-quantum cryptography in blockchains: which',
  'networks use it, for what, and with which limits. …','',
- '… every chain in the CoinGecko top 100 with its own',
- 'network, plus the post-quantum chains, rated from',
- 'stage 0 to 5 …','',
- 'Across the 25 listed projects (data as of November 27, 2026):',
- '- **20 of the 25** use a post-quantum scheme on their',
- '  default transaction path.',
- '- **4** offer it only as an opt-in account, lock or demo:',
- '  Nexus, Starknet, Algorand and Nervos CKB.',
- "- **1** isn't on mainnet yet: QANplatform (testnet).",'',
+ 'Data as of November 27, 2026:','',
+ '- Of the 43 largest blockchains (CoinGecko top 100 with',
+ '  their own network), **3** let holders use a',
+ '  post-quantum signature on mainnet today: NEAR',
+ '  Protocol, Bittensor and Algorand.',
+ '- Of all **67** chains tracked, **26** offer post-quantum',
+ '  signatures on mainnet (19 by default, 7 opt-in).',
+ '- **34** of the 67 had an official account or a core',
+ '  figure post about their quantum plans on X in the last',
+ '  90 days (61 original posts, each checked): …','…',
  '**What gets listed:** every claim needs a public primary',
  'source, such as release notes, a specification,',
  'governance records or code pinned to a commit, and a',
- 'clear status: on by default, opt-in, testnet, demo or planned.','',
+ 'clear status: on by default, opt-in, testnet, demo or planned. …','…',
  "An announcement or press coverage isn't enough on its own."];
 const HL=[
  {id:'hero',spans:[[2,'source-checked map of'],[3,'post-quantum cryptography in blockchains']]},
- {id:'coverage',spans:[[6,'every chain in the CoinGecko top 100 with its own'],[7,'network, plus the post-quantum chains, rated from'],[8,'stage 0 to 5']]},
- {id:'default',spans:[[11,'**20 of the 25** use a post-quantum scheme on their'],[12,'default transaction path']]},
- {id:'optin',spans:[[13,'**4** offer it only as an opt-in account, lock or demo:'],[14,'Nexus, Starknet, Algorand and Nervos CKB']]},
- {id:'testnet',spans:[[15,"**1** isn't on mainnet yet: QANplatform (testnet)"]]},
- {id:'rule',spans:[[17,'every claim needs a public primary'],[18,'source']]},
- {id:'not_enough',spans:[[22,"An announcement or press coverage isn't enough on its own."]]}];
+ {id:'top',spans:[[8,'Of the 43 largest blockchains (CoinGecko top 100 with'],[9,'their own network), **3** let holders use a'],[10,'post-quantum signature on mainnet today']]},
+ {id:'all',spans:[[12,'Of all **67** chains tracked, **26** offer post-quantum'],[13,'signatures on mainnet (19 by default, 7 opt-in)']]},
+ {id:'x',spans:[[14,'**34** of the 67 had an official account or a core'],[15,'figure post about their quantum plans on X in the last'],[16,'90 days']]},
+ {id:'xposts',spans:[[16,'61 original posts, each checked']]},
+ {id:'rule',spans:[[18,'every claim needs a public primary'],[19,'source']]},
+ {id:'not_enough',spans:[[23,"An announcement or press coverage isn't enough on its own."]]}];
 HL.forEach((h,k)=>h.t0=1.75+k*.5);
-const RX=136,RY=336,RLH=30,RSIZE=20;let MW=12;
+const RX=136,RY=334,RLH=29,RSIZE=20;let MW=12;
 
 function act1(t){
   // prompt bar
@@ -133,7 +139,7 @@ function act1(t){
   rr(106,250,904,790,18,rgba(C.panel,1),rgba(C.line,1),2);
   c.fillStyle=rgba(C.line,1);c.fillRect(106,306,904,1.5);
   txt('README.md',136,279,{size:24,weight:700});
-  txt('pages-tracker @ 1f3dfee',982,279,{size:19,fam:MONO,color:C.dim,align:'right'});
+  txt('pages-tracker @ '+COMMIT,982,279,{size:19,fam:MONO,color:C.dim,align:'right'});
   for(const h of HL){const sw=clamp((t-h.t0)/.24);if(sw<=0)continue;const fade=t>h.t0+.7?.17:.32;
     for(const [li,str] of h.spans){const col=README[li].indexOf(str);if(col<0)continue;
       rr(RX+col*MW-3,RY+li*RLH-14,(str.length*MW+6)*sw,28,5,rgba(C.amber,fade));}}
@@ -205,14 +211,13 @@ function cardAt(k,st,cx,cy,s,alpha,split=1e9,rot=0,shadow=true){
   c.restore();}
 
 // ---------- act 2: the tracker film ----------
-const HERO=[['release','st_default'],['announce',null],['spec','st_optin'],['press',null],['code','st_testnet'],['gov','st_default']];
-const BURST=[['release','st_default'],['code','st_default'],['spec','st_optin'],['gov','st_default'],['release','st_default'],['code','st_default'],['spec','st_default']];
-const HS=HERO.map((h,i)=>9.6+i*1.3),BS=BURST.map((b,i)=>17.2+i*.2);
-const DECK={h0:[150,300,.42,0],h1:[360,330,.42,0],b0:[570,300,.32,1],h2:[150,455,.42,0],b1:[360,480,.32,1],h3:[570,445,.42,0],
- b2:[150,610,.32,1],h4:[360,620,.42,0],b3:[570,595,.32,1],h5:[150,770,.42,0],b4:[360,775,.32,1],b5:[570,750,.32,1],b6:[260,915,.32,1]};
+const HERO=[['release','st_default'],['announce',null],['code','st_optin'],['press',null]];
+const HS=HERO.map((h,i)=>9.45+i*1.05);
+const DECK={h0:[160,330,.42,0],h1:[380,360,.42,0],d0:[590,320,.32,1],d1:[160,500,.32,1],h2:[380,540,.42,0],d2:[590,500,.32,1],h3:[180,690,.42,0],d3:[400,720,.32,1],d4:[600,680,.32,1]};
+const DECOR={d0:'spec',d1:'gov',d2:'release',d3:'spec',d4:'gov'};
 const DK=Object.keys(DECK);
-function deckPos(key,t){const [x,y,s,l]=DECK[key],i=DK.indexOf(key);return [x+(l?8:14)*Math.max(0,t-8.4),y+6*Math.sin(t*1.1+i*1.7),s,l];}
-function kindOf(key){return key[0]==='h'?HERO[+key.slice(1)][0]:BURST[+key.slice(1)][0];}
+function deckPos(key,t){const [x,y,s,l]=DECK[key],i=DK.indexOf(key);return [x+(l?8:14)*Math.max(0,t-8.9),y+6*Math.sin(t*1.1+i*1.7),s,l];}
+function kindOf(key){return key[0]==='h'?HERO[+key.slice(1)][0]:DECOR[key];}
 function heroState(i,t){const [k,st]=HERO[i],u=t-HS[i];if(u<0||u>1.3)return null;
   const [dx,dy,ds]=deckPos('h'+i,HS[i]);const g=eo(ph(u,0,.25));
   let cx=dx+(520-dx)*g,cy=dy+(580-dy)*g,s=ds+(.85-ds)*g;
@@ -223,19 +228,20 @@ function heroState(i,t){const [k,st]=HERO[i],u=t-HS[i];if(u<0||u>1.3)return null
   const fl=eio(ph(u,.86,1.3));cx-=150*fl;cy+=300*fl;
   return {k,st:null,cx,cy,s,a:1-ph(u,1.02,1.3),rot:-.28*fl,hit:bump(u,.55,.62,.75,1.0)};}
 function crossFrac(st){const w=CW*st.s;return (GX-(st.cx-w/2))/w;}
-// entries collected in data/projects.json
 const ROWS=[];HERO.forEach((h,i)=>{if(h[1])ROWS.push({k:h[0],st:h[1],at:HS[i]+1.15});});
-BURST.forEach((b,i)=>ROWS.push({k:b[0],st:b[1],at:BS[i]+.9}));ROWS.sort((a,b)=>a.at-b.at);
-// the 25-tile map: 20 on by default, 4 opt-in (named), 1 testnet (named)
-const TILES=[];for(let i=0;i<25;i++)TILES.push({st:i<20?'st_default':i<24?'st_optin':'st_testnet',name:['n_nexus','n_starknet','n_algorand','n_ckb'][i-20]||(i===24?'n_qan':null)});
-{const next={st_default:0,st_optin:20,st_testnet:24};ROWS.forEach(r=>{r.tile=next[r.st]++;TILES[r.tile].row=r;});}
-const TX0=230,TY0=300,TS=92,TG=10;
-const tileXY=i=>[TX0+(i%5)*(TS+TG)+TS/2,TY0+Math.floor(i/5)*(TS+TG)+TS/2];
-const GROUP_T={st_default:20.5,st_optin:21.0,st_testnet:21.5};
 const sparks=[];{const r=M.rnd(9);for(let i=0;i<26;i++)sparks.push({o:r(),v:.25+r()*.6,dx:(r()-.5)*10});}
+// the map: 43 largest chains (3 usable on mainnet today), then all 67 tracked (26 usable)
+const MX0=110,MY0=318,MS=64,MG=10,MC=11;
+const tileXY=i=>[MX0+(i%MC)*(MS+MG)+MS/2,MY0+Math.floor(i/MC)*(MS+MG)+MS/2];
+const TOP3=[5,20,35],NAMES=['n_near','n_bittensor','n_algorand'];
+const LIT=new Set(TOP3);for(let i=43;i<66;i++)LIT.add(i); // 3 of the first 43 + 23 of the next 24 = 26 of 67
+const T1=13.8,T2=17.3,T3=20.4;
+const XB=[];{const r=M.rnd(5);for(let i=0;i<61;i++)XB.push({j:r()*.25});}
+function bubble(x,y,w,h,col,a){c.save();c.globalAlpha*=a;rr(x,y,w,h,8,rgba(col,1));c.fillStyle=rgba(col,1);c.beginPath();c.moveTo(x+10,y+h-1);c.lineTo(x+8,y+h+8);c.lineTo(x+20,y+h-1);c.fill();
+  bar(x+8,y+9,w-20,5,[30,38,56]);bar(x+8,y+18,w-30,5,[30,38,56]);c.restore();}
 
 function film(t,ft){
-  const out=ph(t,19.1,19.6);
+  const out=ph(t,13.4,13.9);
   // gate
   const pg=eo(ph(t,8.9,9.5))*(1-out);
   let pass=0,hitv=0,hitY=580;
@@ -247,89 +253,88 @@ function film(t,ft){
     for(const sp of sparks){const yy=y0-hh+((sp.o+ft*sp.v)%1)*2*hh;M.glow(c,GX+sp.dx,yy,26,col,.8*pg);M.dot(c,GX+sp.dx*.3,yy,2,[230,250,255],.9*pg);}
     if(hitv>0)M.glow(c,GX,hitY,300,C.red,.9*hitv);}
   // deck of claim cards
-  DK.forEach(key=>{const i=+key.slice(1),isH=key[0]==='h';if(isH&&t>=HS[i])return;if(!isH&&t>=BS[i])return;
-    const [x,y,s,l]=deckPos(key,t);const a=ph(t,8.95+DK.indexOf(key)*.03,9.4+DK.indexOf(key)*.03)*(l?.55:1)*(1-ph(t,19.0,19.5));
+  DK.forEach(key=>{const isH=key[0]==='h',i=+key.slice(1);if(isH&&t>=HS[i])return;
+    const [x,y,s,l]=deckPos(key,t);const a=ph(t,8.95+DK.indexOf(key)*.03,9.4+DK.indexOf(key)*.03)*(l?.55:1)*(1-out);
     cardAt(kindOf(key),null,x,y,s,a);});
-  // data/projects.json panel
-  const pa=eo(ph(t,9.0,9.6))*(1-ph(t,19.7,20.3));
+  // data/chains.json panel
+  const pa=eo(ph(t,9.0,9.6))*(1-out);
   if(pa>0){c.save();c.globalAlpha=pa;c.translate(0,(1-eo(ph(t,9.0,9.6)))*40);
     rr(1380,240,460,700,18,rgba(C.panel,.98),rgba(C.line,1),2);c.fillStyle=rgba(C.line,1);c.fillRect(1380,298,460,1.5);
-    M.dot(c,1406,269,6,C.amber);txt(d('file'),1424,270,{size:22,weight:600,fam:MONO});c.restore();}
-  ROWS.forEach((R,i)=>{if(t<R.at)return;const yy=334+i*54,a=ph(t,R.at,R.at+.22);
-    const f0=19.4+i*.05,p=eio(ph(t,f0,f0+.7));
-    if(p<=0){const fl=1-ph(t,R.at+.2,R.at+1.0);c.save();c.globalAlpha=a*pa;
+    M.dot(c,1406,269,6,C.amber);txt(d('file'),1424,270,{size:22,weight:600,fam:MONO});
+    ROWS.forEach((R,i)=>{if(t<R.at)return;const yy=334+i*54,a=ph(t,R.at,R.at+.22),fl=1-ph(t,R.at+.2,R.at+1.0);c.save();c.globalAlpha*=a;
       if(fl>0)rr(1404,yy-22,414,44,8,rgba(C.amber,.13*fl));
       txt(i+1,1424,yy,{size:16,fam:MONO,color:C.faint,align:'right'});bar(1440,yy-7,96,14,[70,82,106]);
       const s=d(R.st),w=tw(s,17,700)+22;rr(1552,yy-15,w,30,15,rgba(STC[R.st],1));txt(s,1552+w/2,yy,{size:17,weight:700,color:[8,12,20],align:'center'});
-      tick(1806,yy,12);c.restore();return;}
-    // fold into the map
-    if(p>=1)return;const [tx,ty]=tileXY(R.tile),sx=1611,cx=sx+(tx-sx)*p,cy=yy+(ty-yy)*p,w=414+(TS-414)*p,h=44+(TS-44)*p;
-    rr(cx-w/2,cy-h/2,w,h,8+4*p,rgba(mix([30,38,56],STC[R.st],p),1));});
-  // tiles
-  TILES.forEach((T,i)=>{const [x,y]=tileXY(i);let a;
-    if(T.row){if(t<20.1+ROWS.indexOf(T.row)*.05)return;a=1;}else{a=eo(ph(t,20.3+i*.025,20.6+i*.025));if(a<=0)return;}
-    const g=GROUP_T[T.st],pl=bump(t,g,g+.2,g+.5,g+1.1);if(pl>0)M.glow(c,x,y,120,STC[T.st],.9*pl);
-    c.save();c.globalAlpha=a;c.translate(x,y);c.scale(.6+.4*a+.06*pl,.6+.4*a+.06*pl);
-    rr(-TS/2,-TS/2,TS,TS,12,rgba(STC[T.st],.88));
-    if(T.name){const s=d(T.name),sz=fitSize(s,15,11,TS-10,700);txt(s,0,TS/2-16,{size:sz,weight:700,color:[8,12,20],align:'center'});}
-    c.restore();});
-  const ga=ph(t,20.1,20.6);
-  if(ga>0)txt(d('file'),TX0,262,{size:20,fam:MONO,color:C.dim,alpha:ga});
-  // the summary, the stage scale and the limits
-  const RX2=870;
-  const hA=ph(t,20.2,20.6);if(hA>0)txt(d('total')+'  ·  '+d('asof'),RX2,252,{size:28,weight:600,color:C.soft,alpha:hA});
-  const cap=(st,y,lines,size,at)=>{const a=ph(t,at,at+.4);if(a<=0)return;const sx=(1-eo(ph(t,at,at+.5)))*30;
-    M.dot(c,RX2+12+sx,y,10,STC[st],a);lines.forEach((s,j)=>txt(s,RX2+40+sx,y+j*(size+10),{size,weight:600,alpha:a}));};
-  cap('st_default',330,wrap(d('default'),38,920,600),38,GROUP_T.st_default);
-  cap('st_optin',470,[d('optin')],32,GROUP_T.st_optin);
-  const chA=ph(t,21.2,21.6);if(chA>0){let x=RX2+40;['n_nexus','n_starknet','n_algorand','n_ckb'].forEach((id,j)=>{const s=d(id),w=tw(s,22,600)+30,a=ph(t,21.2+j*.08,21.5+j*.08);
-    c.save();c.globalAlpha=a;rr(x,505,w,42,21,null,rgba(C.violet,1),2);txt(s,x+w/2,526,{size:22,weight:600,color:C.violet,align:'center'});c.restore();x+=w+12;});}
-  cap('st_testnet',605,[d('testnet')],32,GROUP_T.st_testnet);
-  const cvA=ph(t,21.9,22.3);
-  if(cvA>0){txt(fit(d('coverage'),25,960,500),RX2,690,{size:25,color:C.dim,alpha:cvA});
-    const bw=140,gp=12,y=725,mk=eio(ph(t,22.35,23.0)),pos=4*mk;
-    for(let i=0;i<6;i++){const x=RX2+i*(bw+gp),on=i===4?ph(t,22.9,23.1):0;c.save();c.globalAlpha=ph(t,21.95+i*.05,22.3+i*.05);
-      rr(x,y,bw,56,10,rgba(mix(C.panel,C.violet,on*.9),1),rgba(i<=pos+.01?C.violet:C.line,1),2);
-      txt(i,x+bw/2,y+29,{size:28,weight:700,align:'center',color:on>.5?[8,12,20]:C.soft});c.restore();}
-    const px=RX2+bw/2+pos*(bw+gp),ba=ph(t,22.3,22.6);
-    if(ba>0){c.save();c.globalAlpha=ba;c.fillStyle=rgba(C.violet,1);c.beginPath();c.moveTo(px,y+66);c.lineTo(px-12,y+84);c.lineTo(px+12,y+84);c.fill();c.restore();
-      const s=d('badge'),w=tw(s,24,600)+34,bx=clamp((px-w/2-RX2)/(6*bw+5*gp-w))*(6*bw+5*gp-w)+RX2;
-      c.save();c.globalAlpha=ba;rr(bx,y+90,w,46,23,rgba([24,20,44],1),rgba(C.violet,1),2);txt(s,bx+w/2,y+113,{size:24,weight:600,align:'center'});c.restore();}}
-  const fA=ph(t,22.6,23.0);
-  if(fA>0){txt(d('limit')+'  ·  '+d('submit'),RX2,925,{size:24,color:C.soft,alpha:fA});txt(d('repo'),RX2,975,{size:26,weight:600,fam:MONO,color:C.amber,alpha:fA});}
-  // screen-space overlays during the mechanism
+      tick(1806,yy,12);c.restore();});
+    c.restore();}
+  // overlays during the mechanism
   const ta=ph(t,6.1,6.7)*(1-ph(t,8.45,8.95));
-  if(ta>0){const sy=(1-eo(ph(t,6.1,6.9)))*30;M.glow(c,960,500,700,[20,28,48],.9*ta);
+  if(ta>0){const sy=(1-eo(ph(t,6.1,6.9)))*30;
     txt(d('name'),960,400+sy,{size:112,weight:700,align:'center',alpha:ta});
     wrap(d('hero'),48,1400,600).forEach((s,j)=>txt(s,960,512+sy+j*60,{size:48,weight:600,color:C.amber,align:'center',alpha:ta}));
     txt(d('scope'),960,660+sy,{size:32,color:C.soft,align:'center',alpha:ta});}
-  const ra=ph(t,9.35,9.85)*(1-ph(t,19.0,19.4));
+  const ra=ph(t,9.35,9.85)*(1-out);
   if(ra>0){const s=d('rule'),sz=46,x0=W/2-tw(s,sz,600)/2,key='public primary source',ix=s.toLowerCase().indexOf(key);
     const pre=ix>=0?s.slice(0,ix):s,mid=ix>=0?s.slice(ix,ix+key.length):'',post=ix>=0?s.slice(ix+key.length):'';
     txt(pre,x0,186,{size:sz,weight:600,color:C.soft,alpha:ra});const xm=x0+tw(pre,sz,600);
-    if(pass>0)M.glow(c,xm+tw(mid,sz,700)/2,186,150,C.green,pass);
+    if(pass>0)M.glow(c,xm+tw(mid,sz,700)/2,186,150,C.green,pass*ra);
     txt(mid,xm,186,{size:sz,weight:700,color:mix(C.text,C.green,pass),alpha:ra});txt(post,xm+tw(mid,sz,700),186,{size:sz,weight:600,color:C.soft,alpha:ra});}
-  const ba2=ph(t,9.4,9.9)*(1-ph(t,19.0,19.4));
+  const ba2=ph(t,9.4,9.9)*(1-out);
   if(ba2>0){let nb=0;HERO.forEach((h,i)=>{if(!h[1])nb=Math.max(nb,bump(t-HS[i],.5,.65,1.1,1.3));});
-    const sw=ph(t,14.4,14.9),na=clamp(nb*2-1),ba=1-clamp(nb*2),sw0=clamp(1-sw*2),sw1=clamp(sw*2-1),lines=[[d('status'),ba*sw0,C.line,C.soft],[d('checked'),ba*sw1,C.line,C.soft],[d('not_enough'),na,C.red,[255,214,214]]];
+    const na=clamp(nb*2-1),ba=1-clamp(nb*2),lines=[[d('status'),ba,C.line,C.soft],[d('not_enough'),na,C.red,[255,214,214]]];
     for(const [s,a,bc,tc] of lines){if(a<=.003)continue;const w=tw(s,28,600)+64;c.save();c.globalAlpha=ba2*a;
       rr(W/2-w/2,966,w,64,14,rgba([10,14,22],.96),rgba(bc,1),2);txt(s,W/2,999,{size:28,weight:600,color:tc,align:'center'});c.restore();}}
-  // cards meeting the gate
   HERO.forEach((h,i)=>{const st=heroState(i,t);if(!st)return;
     if(st.st){const f=crossFrac(st);if(f>0&&f<1)M.glow(c,GX,st.cy,320,C.green,.55*Math.sin(Math.PI*f));}
-    cardAt(st.k,st.st,st.cx,st.cy,st.s,st.a,st.st?GX:1e9,st.rot);});
-  BURST.forEach((b,i)=>{const u=t-BS[i];if(u<0||u>1.15)return;const [dx,dy,ds]=deckPos('b'+i,BS[i]);
-    const m=eio(ph(u,0,.85)),dk=ph(u,.8,1.15);const cx=dx+(1560-dx)*m,cy=dy+(600-dy)*m,s=ds*1.25*(1+.3*Math.sin(Math.PI*m));
-    cardAt(b[0],b[1],cx,cy,s,1-dk,GX,0,false);});
+    cardAt(st.k,st.st,st.cx,st.cy,st.s,st.a*(1-out),st.st?GX:1e9,st.rot);});
+  // ----- the map -----
+  const dimX=1-.55*ph(t,T3,T3+.5);
+  for(let i=0;i<67;i++){const [x,y]=tileXY(i),first=i<43;
+    const a=first?eo(ph(t,T1+.05+i*.018,T1+.35+i*.018)):eo(ph(t,T2+.1+(i-43)*.03,T2+.4+(i-43)*.03));if(a<=0)continue;
+    const top3=TOP3.indexOf(i),lit1=top3>=0?ph(t,T1+1.15+top3*.15,T1+1.45+top3*.15):0,lit2=(LIT.has(i)&&!first)?ph(t,T2+.5+(i-43)*.03,T2+.8+(i-43)*.03):0;
+    const pulse2=bump(t,T2+1.3,T2+1.5,T2+1.8,T2+2.4);
+    let col=[30,38,56],ring=null;
+    if(top3>=0){col=mix(col,C.amber,lit1);if(t>T2+.4)col=mix(C.amber,C.cyan,ph(t,T2+.4,T2+.9));ring=lit1>0?C.amber:null;}
+    else if(lit2>0)col=mix(col,C.cyan,lit2);
+    c.save();c.globalAlpha=a*dimX;const sc=.6+.4*a;c.translate(x,y);c.scale(sc,sc);
+    if(top3>=0&&lit1>0)M.glow(c,0,0,110,C.amber,.8*lit1*(1-ph(t,T2+.4,T2+.9)));
+    if(LIT.has(i)&&pulse2>0)M.glow(c,0,0,90,C.cyan,.6*pulse2);
+    rr(-MS/2,-MS/2,MS,MS,10,rgba(col,1),ring?rgba(ring,1):null,ring?3:0);c.restore();}
+  const la=ph(t,T1+.1,T1+.5)*(1-ph(t,T2,T2+.3));
+  if(la>0)txt(d('top_def'),MX0,272,{size:20,color:C.dim,alpha:la*dimX});
+  const RX2=990;
+  // 3 of the 43
+  const tA=ph(t,T1+.9,T1+1.3)*(1-ph(t,T3-.3,T3));
+  if(tA>0){txt(d('asof'),RX2,262,{size:24,color:C.dim,alpha:tA});
+    leadLines(d('top'),RX2,322,40,850,52,/^\d+ of the \d+/,C.amber,tA);
+    let x=RX2;NAMES.forEach((id,j)=>{const s=d(id),w=tw(s,26,700)+36,a=ph(t,T1+1.15+j*.15,T1+1.45+j*.15);
+      c.save();c.globalAlpha=a*tA;rr(x,462,w,50,25,rgba([40,30,12],1),rgba(C.amber,1),2);txt(s,x+w/2,487,{size:26,weight:700,color:C.amber,align:'center'});c.restore();x+=w+14;});}
+  // 26 of all 67
+  const aA=ph(t,T2+.5,T2+.9)*(1-ph(t,T3-.3,T3));
+  if(aA>0){leadLines(d('all'),RX2,592,34,850,46,/^\d+ of all \d+/,C.cyan,aA);
+    const bw=850,bx=RX2,by=700,k=eio(ph(t,T2+1.0,T2+1.6)),d1=bw*19/26*k,d2=bw*7/26*k;
+    c.save();c.globalAlpha=aA;rr(bx,by,bw,44,10,rgba(C.panel,1));
+    if(d1>2)rr(bx,by,d1,44,10,rgba(C.cyan,1));if(d2>2)rr(bx+bw*19/26,by,d2,44,10,rgba(C.violet,1));
+    const la2=ph(t,T2+1.4,T2+1.8);txt(d('all_def'),bx+18,by+23,{size:22,weight:700,color:[8,12,20],alpha:la2});
+    txt(d('all_opt'),bx+bw*19/26+16,by+23,{size:22,weight:700,color:[8,12,20],alpha:la2});c.restore();}
+  // posts on X
+  const xA=ph(t,T3+.1,T3+.5);
+  if(xA>0){const nl=leadLines(d('x'),RX2,300,38,860,50,/^\d+ of the \d+/,C.amber,xA);
+    const y0=300+nl*50+34,bw=46,bh=30,gx=16,gy=18,per=14;
+    XB.forEach((b,i)=>{const at=T3+.6+i*.022+b.j*.2,a=eo(ph(t,at,at+.25));if(a<=0)return;const x=RX2+(i%per)*(bw+gx),y=y0+Math.floor(i/per)*(bh+gy);
+      bubble(x,y+(1-a)*14,bw,bh,[196,206,224],a);const tk=ph(t,at+.35,at+.55);if(tk>0){c.save();c.globalAlpha=tk;tick(x+bw-4,y+4,9);c.restore();}});
+    const pA=ph(t,T3+2.0,T3+2.4);txt(d('xposts'),RX2,y0+Math.ceil(61/per)*(bh+gy)+26,{size:30,weight:700,color:C.amber,alpha:pA});}
+  const fA=ph(t,T3+2.2,T3+2.6);
+  if(fA>0){txt(d('limit')+'  ·  '+d('submit'),RX2,925,{size:24,color:C.soft,alpha:fA});txt(d('repo'),RX2,975,{size:26,weight:600,fam:MONO,color:C.amber,alpha:fA});}
   // production tags
   const tg=ph(t,6.6,7.1);
   if(tg>0){M.dot(c,62,150,7,C.red,tg*(.6+.4*Math.sin(ft*5)));txt('output.mp4',80,151,{size:21,fam:MONO,weight:600,alpha:tg});
     txt('rendered locally',80+tw('output.mp4 ',21,600,MONO),151,{size:21,color:C.dim,alpha:tg});
-    txt('README @ 1f3dfee · branch pages-tracker',1862,151,{size:19,color:C.dim,align:'right',alpha:tg});}
+    txt('README @ '+COMMIT+' · branch pages-tracker',1862,151,{size:19,color:C.dim,align:'right',alpha:tg});}
 }
 
 // ---------- act 3: source check + end card ----------
-const LEDGER=['hero','rule','not_enough','status','default','optin','testnet','limit'];
+const LEDGER=['hero','rule','not_enough','top','all','x','xposts','limit'];
 function act3(t){
   const k=eio(ph(t,23.5,24.3)),sc=1-.6*k,tx=100*k,ty=262*k;
   c.save();c.translate(tx,ty);c.scale(sc,sc);c.beginPath();c.rect(0,0,W,H);c.clip();
@@ -342,14 +347,15 @@ function act3(t){
     txt('    --facts facts.json --source-json source.json …',126,838,{size:18,fam:MONO,color:C.dim});
     txt('{"facts_checked": '+Object.keys(FACTS).length+', …}',126,882,{size:22,fam:MONO,weight:600,color:C.green});c.restore();
     const ha=ph(t,23.9,24.4);txt('Source check',940,284,{size:46,weight:700,alpha:ha});
-    txt('Each line in the film, beside its exact quote in README.md @ 1f3dfee',940,336,{size:23,color:C.dim,alpha:ha});
-    LEDGER.forEach((id,i)=>{const a=ph(t,24.3+i*.24,24.6+i*.24);if(a<=0)return;const y=400+i*80;
-      c.save();c.globalAlpha=a;c.translate((1-a)*24,0);tick(958,y,16);
-      const s=d(id),sz=fitSize(s,30,22,860,600);txt(fit(s,sz,860,600),992,y-2,{size:sz,weight:600});
-      txt(fit('"'+ev(id)+'"',17,860,400,MONO),992,y+30,{size:17,fam:MONO,color:C.dim});c.restore();});}
+    txt('Each line in the film, beside its exact quote in README.md @ '+COMMIT,940,336,{size:23,color:C.dim,alpha:ha});
+    let y=392;LEDGER.forEach((id,i)=>{const s=d(id),one=tw(s,26,600)<=860,ls=one?[s]:wrap(s,24,860,600),y0=y;y+=one?74:74+29*(ls.length-1);
+      const a=ph(t,24.3+i*.24,24.6+i*.24);if(a<=0)return;
+      c.save();c.globalAlpha=a;c.translate((1-a)*24,0);tick(958,y0,16);
+      ls.forEach((l,j)=>txt(l,992,y0-2+j*29,{size:one?fitSize(s,30,26,860,600):24,weight:600}));
+      txt(fit('"'+ev(id)+'"',17,860,400,MONO),992,y0+28+29*(ls.length-1),{size:17,fam:MONO,color:C.dim});c.restore();});}
   // end card
   const ov=ph(t,26.7,27.3);
-  if(ov>0){c.fillStyle=`rgba(6,8,13,${.95*ov})`;c.fillRect(0,0,W,H);
+  if(ov>0){c.fillStyle=`rgba(6,8,13,${.985*ov})`;c.fillRect(0,0,W,H);
     const a=i=>ph(t,26.9+i*.18,27.4+i*.18);M.glow(c,960,360,520,C.amber,.35*ov);
     txt('Source to Motion',960,330,{size:124,weight:700,align:'center',alpha:a(0)});
     txt('Turn a repo or document into a short, source-checked explainer video.',960,442,{size:40,color:C.soft,align:'center',alpha:a(1)});
@@ -358,7 +364,7 @@ function act3(t){
     pills.forEach((p,i)=>{rr(x,512,pw[i],52,26,rgba(C.panel,1),rgba(i<2?C.cyan:C.line,1),2);txt(p,x+pw[i]/2,539,{size:26,weight:600,align:'center',color:i<2?C.cyan:C.soft});x+=pw[i]+18;});c.restore();
     txt('github.com/Balance0014/source-to-explainer-video',960,660,{size:38,weight:600,fam:MONO,color:C.amber,align:'center',alpha:a(3)});
     txt('by Balance Zhao',960,724,{size:28,color:C.dim,align:'center',alpha:a(3)});
-    txt('Made from the README of github.com/Balance0014/post-quantum-blockchains (branch pages-tracker, commit 1f3dfee), a tracker by the same author.',960,1030,{size:20,color:C.faint,align:'center',alpha:a(4)});}
+    txt('Made from the README of github.com/Balance0014/post-quantum-blockchains (branch pages-tracker, commit '+COMMIT+'), a tracker by the same author.',960,1030,{size:20,color:C.faint,align:'center',alpha:a(4)});}
 }
 
 function render(t,facts){
