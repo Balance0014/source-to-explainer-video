@@ -230,13 +230,29 @@ function heroState(i,t){const [k,st]=HERO[i],u=t-HS[i];if(u<0||u>1.3)return null
 function crossFrac(st){const w=CW*st.s;return (GX-(st.cx-w/2))/w;}
 const ROWS=[];HERO.forEach((h,i)=>{if(h[1])ROWS.push({k:h[0],st:h[1],at:HS[i]+1.15});});
 const sparks=[];{const r=M.rnd(9);for(let i=0;i<26;i++)sparks.push({o:r(),v:.25+r()*.6,dx:(r()-.5)*10});}
-// the map: 43 largest chains (3 usable on mainnet today), then all 67 tracked (26 usable)
-const MX0=110,MY0=318,MS=64,MG=10,MC=11;
-const tileXY=i=>[MX0+(i%MC)*(MS+MG)+MS/2,MY0+Math.floor(i/MC)*(MS+MG)+MS/2];
-const TOP3=[5,20,35],NAMES=['n_near','n_bittensor','n_algorand'];
-const LIT=new Set(TOP3);for(let i=43;i<66;i++)LIT.add(i); // 3 of the first 43 + 23 of the next 24 = 26 of 67
+// One tile per chain: [id, in the 43 largest, stage 0-5, posts on X in the 90 days to the check date].
+// Generated from data/chains.json, data/market_cap.json and data/network.json at commit c683fb2 with the tracker's own
+// scripts/build_site.py (site_views, headline, x_stats); check date 2026-11-27. Order: CoinGecko rank, then the others A-Z.
+const CHAINS=[["bitcoin",1,2,3],["ethereum",1,2,3],["bnb-chain",1,1,0],["xrp-ledger",1,1,1],["solana",1,1,1],["tron",1,3,3],["hyperliquid",1,0,0],["zcash",1,2,1],["dogecoin",1,1,0],["monero",1,1,0],["whitechain",1,0,0],["cardano",1,1,2],["stellar",1,2,2],["bitcoin-cash",1,1,0],["near",1,4,2],["litecoin",1,1,0],["canton-network",1,1,0],["avalanche",1,0,0],["ton",1,0,0],["sui",1,3,2],["hedera",1,1,1],["bittensor",1,4,2],["cronos",1,1,1],["memecore",1,0,0],["x-layer",1,0,0],["bitway",1,0,0],["mantle",1,0,0],["polkadot",1,1,0],["internet-computer",1,1,2],["ethereum-classic",1,0,2],["kcc",1,0,0],["polygon",1,1,0],["kaspa",1,1,1],["algorand",1,4,3],["gate-layer",1,0,0],["pearl",1,1,0],["cosmos",1,1,2],["injective",1,0,1],["pi-network",1,0,0],["beldex",1,0,0],["xdc-network",1,1,0],["stacks",1,1,2],["dash",1,1,0],["abelian",0,5,1],["aere-network",0,4,0],["cellframe",0,5,0],["dilithion",0,5,0],["discrete",0,5,2],["minima",0,5,0],["mochimo",0,5,0],["neptune-cash",0,5,0],["nervos-ckb",0,4,1],["nexus",0,4,0],["parano1d",0,5,2],["qanplatform",0,2,1],["qbit",0,5,1],["qorechain",0,5,2],["qrl",0,5,2],["qtcchain",0,5,0],["quantumcoin",0,5,2],["quantus",0,5,2],["raqcoin",0,5,0],["soqucoin",0,5,1],["splendor-quantum",0,5,2],["starknet",0,4,3],["tidecoin",0,5,2],["xcoin",0,5,0]];
+// The tracker counts a chain as usable on mainnet at stage 4 (opt-in) or 5 (by default), the same rule for the 43 and the 67.
+const N=CHAINS.length,NTOP=CHAINS.filter(c=>c[1]).length,idx=f=>CHAINS.map((c,i)=>f(c)?i:-1).filter(i=>i>=0);
+const TOP3=idx(c=>c[1]&&c[2]>=4),LIT=new Set(idx(c=>c[2]>=4)),XSET=new Set(idx(c=>c[3]>0));
+const XORD=new Map([...XSET].map((i,k)=>[i,k])),NPOSTS=CHAINS.reduce((s,c)=>s+c[3],0);
+const NAMES=['n_near','n_bittensor','n_algorand'];
+// the 43 largest fill the first rows; the other chains start on a fresh row
+const MX0=110,MY0=318,MS=64,MG=10,MC=11,GAP2=18,ROWS1=Math.ceil(NTOP/MC);
+const tileXY=i=>{const k=i<NTOP?i:ROWS1*MC+(i-NTOP);return [MX0+(k%MC)*(MS+MG)+MS/2,MY0+Math.floor(k/MC)*(MS+MG)+(i<NTOP?0:GAP2)+MS/2];};
 const T1=13.8,T2=17.3,T3=20.4;
-const XB=[];{const r=M.rnd(5);for(let i=0;i<61;i++)XB.push({j:r()*.25});}
+const XB=[];{const r=M.rnd(5);for(let i=0;i<NPOSTS;i++)XB.push({j:r()*.25});}
+// The film refuses to render if what it draws doesn't match the numbers it quotes.
+const nums=s=>(String(s).match(/\d+/g)||[]).map(Number);
+function countCheck(){
+  const draw={top:TOP3.length,top_n:NTOP,all:LIT.size,all_n:N,all_def:idx(c=>c[2]===5).length,all_opt:idx(c=>c[2]===4).length,x:XSET.size,x_n:N,xposts:XB.length};
+  const want=[['top',0,draw.top],['top',1,draw.top_n],['all',0,draw.all],['all',1,draw.all_n],['all_def',0,draw.all_def],['all_opt',0,draw.all_opt],['x',0,draw.x],['x',1,draw.x_n],['xposts',0,draw.xposts]];
+  const bad=want.filter(([id,k,v])=>nums(d(id))[k]!==v).map(([id,k,v])=>id+': the quote says '+nums(d(id))[k]+', the film draws '+v);
+  if(NAMES.length!==draw.top)bad.push(NAMES.length+' name chips for '+draw.top+' lit tiles');
+  if(bad.length)throw new Error('count check failed: '+bad.join('; '));
+  return draw;}
 function bubble(x,y,w,h,col,a){c.save();c.globalAlpha*=a;rr(x,y,w,h,8,rgba(col,1));c.fillStyle=rgba(col,1);c.beginPath();c.moveTo(x+10,y+h-1);c.lineTo(x+8,y+h+8);c.lineTo(x+20,y+h-1);c.fill();
   bar(x+8,y+9,w-20,5,[30,38,56]);bar(x+8,y+18,w-30,5,[30,38,56]);c.restore();}
 
@@ -287,21 +303,23 @@ function film(t,ft){
   HERO.forEach((h,i)=>{const st=heroState(i,t);if(!st)return;
     if(st.st){const f=crossFrac(st);if(f>0&&f<1)M.glow(c,GX,st.cy,320,C.green,.55*Math.sin(Math.PI*f));}
     cardAt(st.k,st.st,st.cx,st.cy,st.s,st.a*(1-out),st.st?GX:1e9,st.rot);});
-  // ----- the map -----
-  const dimX=1-.55*ph(t,T3,T3+.5);
-  for(let i=0;i<67;i++){const [x,y]=tileXY(i),first=i<43;
-    const a=first?eo(ph(t,T1+.05+i*.018,T1+.35+i*.018)):eo(ph(t,T2+.1+(i-43)*.03,T2+.4+(i-43)*.03));if(a<=0)continue;
-    const top3=TOP3.indexOf(i),lit1=top3>=0?ph(t,T1+1.15+top3*.15,T1+1.45+top3*.15):0,lit2=(LIT.has(i)&&!first)?ph(t,T2+.5+(i-43)*.03,T2+.8+(i-43)*.03):0;
-    const pulse2=bump(t,T2+1.3,T2+1.5,T2+1.8,T2+2.4);
+  // ----- the map: one tile per chain; each scene lights only the chains its caption counts -----
+  const xo=ph(t,T3,T3+.4);
+  for(let i=0;i<N;i++){const [x,y]=tileXY(i),first=i<NTOP;
+    const a=first?eo(ph(t,T1+.05+i*.018,T1+.35+i*.018)):eo(ph(t,T2+.1+(i-NTOP)*.03,T2+.4+(i-NTOP)*.03));if(a<=0)continue;
+    const top3=TOP3.indexOf(i),lit1=top3>=0?ph(t,T1+1.15+top3*.15,T1+1.45+top3*.15):0,lit2=(LIT.has(i)&&!first)?ph(t,T2+.5+(i-NTOP)*.03,T2+.8+(i-NTOP)*.03):0;
+    const pulse2=bump(t,T2+1.3,T2+1.5,T2+1.8,T2+2.4),xk=XORD.has(i)?XORD.get(i):-1,xl=xk>=0?ph(t,T3+.35+xk*.02,T3+.65+xk*.02):0;
     let col=[30,38,56],ring=null;
     if(top3>=0){col=mix(col,C.amber,lit1);if(t>T2+.4)col=mix(C.amber,C.cyan,ph(t,T2+.4,T2+.9));ring=lit1>0?C.amber:null;}
     else if(lit2>0)col=mix(col,C.cyan,lit2);
-    c.save();c.globalAlpha=a*dimX;const sc=.6+.4*a;c.translate(x,y);c.scale(sc,sc);
+    col=mix(mix(col,[30,38,56],xo),C.amber,xl);
+    c.save();c.globalAlpha=a;const sc=.6+.4*a;c.translate(x,y);c.scale(sc,sc);
     if(top3>=0&&lit1>0)M.glow(c,0,0,110,C.amber,.8*lit1*(1-ph(t,T2+.4,T2+.9)));
     if(LIT.has(i)&&pulse2>0)M.glow(c,0,0,90,C.cyan,.6*pulse2);
-    rr(-MS/2,-MS/2,MS,MS,10,rgba(col,1),ring?rgba(ring,1):null,ring?3:0);c.restore();}
+    if(xl>0)M.glow(c,0,0,90,C.amber,.6*bump(t-(T3+.35+xk*.02),0,.25,.4,.9));
+    rr(-MS/2,-MS/2,MS,MS,10,rgba(col,1),ring?rgba(ring,1-xo):null,ring?3:0);c.restore();}
   const la=ph(t,T1+.1,T1+.5)*(1-ph(t,T2,T2+.3));
-  if(la>0)txt(d('top_def'),MX0,272,{size:20,color:C.dim,alpha:la*dimX});
+  if(la>0)txt(d('top_def'),MX0,272,{size:20,color:C.dim,alpha:la});
   const RX2=990;
   // 3 of the 43
   const tA=ph(t,T1+.9,T1+1.3)*(1-ph(t,T3-.3,T3));
@@ -323,7 +341,7 @@ function film(t,ft){
     const y0=300+nl*50+34,bw=46,bh=30,gx=16,gy=18,per=14;
     XB.forEach((b,i)=>{const at=T3+.6+i*.022+b.j*.2,a=eo(ph(t,at,at+.25));if(a<=0)return;const x=RX2+(i%per)*(bw+gx),y=y0+Math.floor(i/per)*(bh+gy);
       bubble(x,y+(1-a)*14,bw,bh,[196,206,224],a);const tk=ph(t,at+.35,at+.55);if(tk>0){c.save();c.globalAlpha=tk;tick(x+bw-4,y+4,9);c.restore();}});
-    const pA=ph(t,T3+2.0,T3+2.4);txt(d('xposts'),RX2,y0+Math.ceil(61/per)*(bh+gy)+26,{size:30,weight:700,color:C.amber,alpha:pA});}
+    const pA=ph(t,T3+2.0,T3+2.4);txt(d('xposts'),RX2,y0+Math.ceil(XB.length/per)*(bh+gy)+26,{size:30,weight:700,color:C.amber,alpha:pA});}
   const fA=ph(t,T3+2.2,T3+2.6);
   if(fA>0){txt(d('limit')+'  ·  '+d('submit'),RX2,925,{size:24,color:C.soft,alpha:fA});txt(d('repo'),RX2,975,{size:26,weight:600,fam:MONO,color:C.amber,alpha:fA});}
   // production tags
@@ -368,7 +386,7 @@ function act3(t){
 }
 
 function render(t,facts){
-  FACTS=facts||window.__sourceFacts||{};
+  FACTS=facts||window.__sourceFacts||{};countCheck();
   c.drawImage(bgc,0,0);
   if(t<6.75){act1(t);
     if(t>=6.0){const sx=-60+(W+120)*eio(ph(t,6.0,6.75));
@@ -378,7 +396,7 @@ function render(t,facts){
   else act3(t);
   if(t<27.3)rail(t);
 }
-window.SCENE={width:W,height:H,fps:24,duration:30,ready:false,render};
+window.SCENE={width:W,height:H,fps:24,duration:30,ready:false,render,counts:countCheck};
 Promise.all([document.fonts.load("600 40px 'Space Grotesk'"),document.fonts.load("700 40px 'Space Grotesk'")]).then(()=>{
   c.font=fnt(100,400,MONO);MW=c.measureText('M').width/100*RSIZE;window.SCENE.ready=true;});
 </script></body></html>
