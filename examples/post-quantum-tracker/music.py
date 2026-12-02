@@ -229,6 +229,15 @@ def pluck(midi, n):
     return edges(spectral(s, lp(3200)) * np.exp(-tt * 14), 3)
 
 
+def true_peak(sig, factor=4):
+    """Peak of the signal upsampled 4x, which catches the overshoot between samples."""
+    n = sig.shape[-1]
+    spec = np.fft.rfft(sig, axis=-1)
+    up = np.zeros(sig.shape[:-1] + (n * factor // 2 + 1,), dtype=complex)
+    up[..., : spec.shape[-1]] = spec
+    return float(np.max(np.abs(np.fft.irfft(up, n=n * factor, axis=-1)))) * factor
+
+
 def pump(depth, release=0.21):
     """Sidechain gain: ducks on every beat and recovers over `release` seconds."""
     tt = np.arange(N) / SR
@@ -354,7 +363,8 @@ def build(out: Path):
     fade = np.minimum(1, tt / 0.03) * np.minimum(1, (DUR - tt) / 0.8)
     mix = mix * fade
     mix = np.tanh(1.5 * mix / np.max(np.abs(mix))) / np.tanh(1.5)
-    mix = mix / np.max(np.abs(mix)) * 0.89  # peak at -1 dBFS
+    mix = spectral(mix, lp(16000, 6))
+    mix = mix / true_peak(mix) * 10 ** (-2.5 / 20)  # true peak at -2.5 dBTP, so AAC encoding doesn't clip
     pcm = (np.clip(mix, -1, 1) * 32767).astype("<i2").T.copy()
     out.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(out), "wb") as w:
@@ -363,7 +373,7 @@ def build(out: Path):
         w.setframerate(SR)
         w.writeframes(pcm.tobytes())
     rms = 20 * np.log10(np.sqrt(np.mean(mix**2)))
-    print(f"{out.resolve()}  {DUR:.3f} s  {BPM} BPM  stereo {SR} Hz  RMS {rms:.1f} dBFS  peak -1.0 dBFS")
+    print(f"{out.resolve()}  {DUR:.3f} s  {BPM} BPM  stereo {SR} Hz  RMS {rms:.1f} dBFS  true peak -2.5 dBTP")
 
 
 def main():
