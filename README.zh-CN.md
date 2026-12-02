@@ -140,4 +140,4 @@ python3 scripts/render_browser.py --scene examples/director-tests/uv/scene.html 
 python3 -m unittest discover -s tests -v
 ```
 
-仓库代码使用 MIT 许可；[中文样片字库](assets/fonts/OFL.txt)使用 SIL Open Font License 1.1。uv 示例资料归属于 [Astral 的 uv 项目](https://github.com/astral-sh/uv)，本仓库的 uv 视频是非官方演示。
+仓库代码使用 MIT 许可；[中文样片字库](assets/fonts/OFL.txt)使用 SIL Open Font License 1.1。uv 示例资料归属于 [Astral 的 uv 项目](https://github.com/astral-sh/uv)，本仓库的 uv 视频是非官方演示。抗量子演示片里的各条链图标归各项目所有，出处见 [`SOURCES.json`](examples/post-quantum-tracker/icons/SOURCES.json)，不在 MIT 许可范围内。

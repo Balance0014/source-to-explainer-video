@@ -1,8 +1,8 @@
 # Changelog
 
-## v0.3.3 — 2026-11-28
+## v0.3.3 — 2026-12-03
 
-- Added a 30-second, 16:9 demo made from the README of Post-Quantum Blockchains, a source-checked tracker by the same author. It shows the whole run: README excerpt, quotes lifted into `facts.json`, the film, and each on-screen line beside its source quote. Made with Claude Code from the commit-pinned README; 29 facts pass `verify.py`.
+- Added a 30-second, 16:9 demo made from the README of Post-Quantum Blockchains, a source-checked tracker by the same author. It shows the whole run: README excerpt, quotes lifted into `facts.json`, the film, and each on-screen line beside its source quote. Made with Claude Code from the README pinned to the tracker's December 2 website update; 30 facts pass `verify.py`. Each tile is one real chain with its own icon, lit from the tracker's data by its own `build_site.py`, and the scene refuses to render if a lit-tile, bubble or icon count differs from its caption. The film ends on the tracker's live website. Soundtrack: an original 128 BPM track synthesised by `music.py`, no third-party audio.
 - README: new first screen with the demo, a one-line install for Claude Code and Codex, and what the skill is, who it's for and how it differs.
 - `preview_browser.py` now sizes the page to the scene, so 16:9 scenes wider than 1080 px are no longer cropped in preview frames.
 

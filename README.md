@@ -79,7 +79,7 @@ The verifier is a guardrail, not a fact-checking oracle. It finds exact excerpts
 
 ### Post-Quantum Blockchains: the skill's own steps, start to finish
 
-The [demo at the top](examples/post-quantum-tracker/README.md) is a 30-second, 16:9 film made with Claude Code from the commit-pinned README of [Post-Quantum Blockchains](https://github.com/Balance0014/post-quantum-blockchains), a source-checked map of post-quantum cryptography in blockchains by the same author. It shows the whole run: the README excerpt, the seven quotes lifted into `facts.json`, the film itself (a gate that only public primary sources pass, then the README's own counts as tiles, data as of November 27, 2026: of the 43 largest blockchains, 3 let holders use a post-quantum signature on mainnet; of all 67 chains tracked, 26 offer one; and 34 of the 67 posted about their quantum plans on X in the last 90 days), and a check that sets each on-screen line beside its exact quote. Its [facts](examples/post-quantum-tracker/facts.json), [direction brief](examples/post-quantum-tracker/direction.md) and [editable scene](examples/post-quantum-tracker/scene.html) are in the repository.
+The [demo at the top](examples/post-quantum-tracker/README.md) is a 30-second, 16:9 film made with Claude Code from the commit-pinned README of [Post-Quantum Blockchains](https://github.com/Balance0014/post-quantum-blockchains), a source-checked map of post-quantum cryptography in blockchains by the same author. It shows the whole run: the README excerpt, the seven quotes lifted into `facts.json`, the film itself (a gate that only public primary sources pass, then the README's own counts as tiles carrying each chain's icon, data as of November 27, 2026: of the 43 largest blockchains, 3 let holders use a post-quantum signature on mainnet; of all 68 chains tracked, 26 offer one; and 34 of the 68 posted about their quantum plans on X in the last 90 days), the tracker's website, and a check that sets each on-screen line beside its exact quote. The soundtrack is an original 128 BPM track synthesised by [`music.py`](examples/post-quantum-tracker/music.py), with no third-party audio. Its [facts](examples/post-quantum-tracker/facts.json), [direction brief](examples/post-quantum-tracker/direction.md) and [editable scene](examples/post-quantum-tracker/scene.html) are in the repository.
 
 ### Content-directed stress tests
 
@@ -171,7 +171,7 @@ Claude Code and Codex. The one-line install above sets it up for both, and the p
 python3 -m unittest discover -s tests -v
 ```
 
-Licensed under MIT. The bundled Chinese sample font retains its [SIL Open Font License](assets/fonts/OFL.txt). Example uv source content remains attributable to [Astral's uv project](https://github.com/astral-sh/uv); the uv video is an unofficial demo. The Pulse Atlas brief is fictional test material.
+Licensed under MIT. The bundled Chinese sample font retains its [SIL Open Font License](assets/fonts/OFL.txt). Example uv source content remains attributable to [Astral's uv project](https://github.com/astral-sh/uv); the uv video is an unofficial demo. The chain icons in the post-quantum demo are each project's own mark, with their sources in [`SOURCES.json`](examples/post-quantum-tracker/icons/SOURCES.json); they are not covered by the MIT licence. The Pulse Atlas brief is fictional test material.
 
 ---
 
