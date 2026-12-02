@@ -1,0 +1,450 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Space Grotesk';src:url('../../assets/fonts/SpaceGrotesk-Variable.ttf')}
+html,body{margin:0;background:#0b0a12;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="frame" width="1920" height="1080"></canvas>
+<script src="../../scripts/canvas_core.js"></script><script>
+// Source to Motion demo: the skill's own steps (source -> facts -> film -> check) wrapped around
+// an explainer of the Post-Quantum Blockchains tracker. Tracker words come only from facts.json
+// (display values). Claim cards and entries are placeholders; no project's real claim is shown.
+// The skill's own parts are amber; the film about the tracker uses the tracker website's violet,
+// its stage colours and each chain's own icon.
+const cv=document.getElementById('frame'),c=cv.getContext('2d',{alpha:false});
+const W=1920,H=1080;
+const SG="'Space Grotesk', Arial, sans-serif",MONO="Menlo, 'SF Mono', Monaco, ui-monospace, monospace";
+const C={bg:[11,10,18],panel:[21,20,30],line:[44,43,58],text:[236,236,245],soft:[189,188,204],
+  dim:[140,139,158],faint:[84,83,102],amber:[255,184,76],cyan:[86,212,255],violet:[176,168,252],
+  green:[92,226,146],red:[255,92,92],paper:[244,241,234],ink:[50,56,70],bar:[176,180,190],
+  // tracker website (dark theme): tile, stage 5 (by default), stage 4 (opt-in), posts on X
+  tile:[30,29,40],tileLine:[54,53,68],s5:[220,217,254],s4:[143,132,221],gold:[225,172,82],dark:[15,14,24]};
+const clamp=M.clamp,ph=M.phase,rgba=M.rgba;
+const eo=v=>1-Math.pow(1-clamp(v),3);
+const eio=v=>{v=clamp(v);return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;};
+const bump=(t,a,b,c2,d2)=>ph(t,a,b)*(1-ph(t,c2,d2));
+const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+let FACTS={};const d=id=>(FACTS[id]&&FACTS[id].display)||'';const ev=id=>(FACTS[id]&&FACTS[id].evidence)||'';
+// Cuts sit on the soundtrack's grid: 128 BPM, one bar = 1.875 s, 16 bars = 30 s (see music.py).
+const BEAT=60/128,BAR=4*BEAT;
+
+function fnt(size,weight=500,fam=SG){return `${weight} ${size}px ${fam}`;}
+function txt(s,x,y,o={}){
+  const {size=28,color=C.text,weight=500,align='left',alpha=1,fam=SG}=o;
+  if(alpha<=.003)return;
+  c.save();c.globalAlpha*=clamp(alpha);c.fillStyle=rgba(color,1);c.font=fnt(size,weight,fam);
+  c.textAlign=align;c.textBaseline='middle';c.fillText(String(s),x,y);c.restore();
+}
+function tw(s,size,weight=500,fam=SG){c.save();c.font=fnt(size,weight,fam);const w=c.measureText(String(s)).width;c.restore();return w;}
+function fit(s,size,maxW,weight=500,fam=SG){if(tw(s,size,weight,fam)<=maxW)return s;let t=s;while(t.length>3&&tw(t+'…',size,weight,fam)>maxW)t=t.slice(0,-1);return t+'…';}
+function fitSize(s,size,minSize,maxW,weight=500,fam=SG){while(size>minSize&&tw(s,size,weight,fam)>maxW)size-=1;return size;}
+function wrap(s,size,maxW,weight=500){const w=s.split(' ');const lines=[];let cur='';
+  for(const x of w){const n=cur?cur+' '+x:x;if(cur&&tw(n,size,weight)>maxW){lines.push(cur);cur=x;}else cur=n;}if(cur)lines.push(cur);return lines;}
+// draw wrapped lines; the leading count (e.g. "3 of the 43") is coloured, taken from the fact text itself
+function leadLines(s,x,y,size,maxW,lh,re,col,alpha){const lines=wrap(s,size,maxW,600),m=s.match(re),lead=m?m[0]:'';
+  lines.forEach((l,j)=>{if(j===0&&lead&&l.startsWith(lead)){txt(lead,x,y,{size,weight:700,color:col,alpha});txt(l.slice(lead.length),x+tw(lead,size,700),y+j*lh,{size,weight:600,alpha});}
+    else txt(l,x,y+j*lh,{size,weight:600,alpha});});return lines.length;}
+function rr(x,y,w,h,r,fill,stroke,sw=1.5){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=sw;c.stroke();}}
+function bar(x,y,w,h,col,a=1){rr(x,y,w,h,h/2,rgba(col,a));}
+function tick(x,y,r,col=C.green){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=rgba(col,1);c.fill();
+  c.strokeStyle='rgb(10,14,22)';c.lineWidth=r*.2;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(x-r*.45,y);c.lineTo(x-r*.12,y+r*.33);c.lineTo(x+r*.5,y-r*.38);c.stroke();}
+
+// The tracker's site mark, drawn from its definition in the tracker's scripts/build_site.py (LOGO_BARS, LOGO_SVG):
+// a staircase of six steps, one per stage, on a dark tile.
+const LOGO_COLS=['#5a4d9c','#6f5dc2','#8873e0','#a596f4','#c5bcfd','#ece8ff'];
+function logo(x,y,size,alpha=1){if(alpha<=.003)return;const k=size/32;
+  c.save();c.globalAlpha*=clamp(alpha);c.translate(x,y);c.scale(k,k);
+  c.beginPath();c.roundRect(0,0,32,32,8);c.fillStyle='#1c1630';c.fill();
+  LOGO_COLS.forEach((col,i)=>{c.fillStyle=col;c.fillRect(6+i*3.4,25-(i+1)*3,3.5,(i+1)*3);});
+  c.restore();}
+
+// README line with Markdown colour: # amber, - cyan, ** faint.
+function mdSegs(s){
+  const segs=[];const push=(t,col)=>{if(!t)return;const l=segs[segs.length-1];if(l&&l.col===col)l.t+=t;else segs.push({t,col});};
+  let i=0,base=C.soft;const m=s.match(/^(#+)\s/);
+  if(m){push(m[1],C.amber);i=m[1].length;base=C.text;}
+  else if(/^- /.test(s)){push('-',C.cyan);i=1;}
+  for(;i<s.length;i++){if(s.startsWith('**',i)){push('**',C.faint);i++;continue;}push(s[i],base);}
+  return segs;
+}
+function md(s,x,y,size=22,alpha=1){
+  if(alpha<=.003)return;
+  c.save();c.globalAlpha*=clamp(alpha);c.textBaseline='middle';c.textAlign='left';
+  const head=/^#/.test(s);c.font=fnt(size,head?700:400,MONO);
+  let xx=x;for(const g of mdSegs(s)){c.fillStyle=rgba(g.col,1);c.fillText(g.t,xx,y);xx+=c.measureText(g.t).width;}
+  c.restore();
+}
+
+// ---------- background ----------
+const bgc=document.createElement('canvas');bgc.width=W;bgc.height=H;
+{const b=bgc.getContext('2d');b.fillStyle='rgb(11,10,18)';b.fillRect(0,0,W,H);
+ const g=b.createRadialGradient(W*.5,H*.45,40,W*.5,H*.5,W*.72);g.addColorStop(0,'rgba(44,36,84,.5)');g.addColorStop(1,'rgba(0,0,0,0)');
+ b.fillStyle=g;b.fillRect(0,0,W,H);b.fillStyle='rgba(150,140,200,.07)';
+ for(let x=24;x<W;x+=48)for(let y=24;y<H;y+=48){b.beginPath();b.arc(x,y,1.3,0,7);b.fill();}}
+
+// ---------- step rail (the skill's workflow) ----------
+const STEPS=['Read the source','Quote the facts','Render the film','Check every line'];
+const T_SWEEP=3*BAR,T_CHECK=12.5*BAR,T_END=14*BAR;
+const STEP_T=[0,BAR,T_SWEEP,T_CHECK];
+function rail(t){
+  const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(11,10,18,.97)');g.addColorStop(.72,'rgba(11,10,18,.88)');g.addColorStop(1,'rgba(11,10,18,0)');
+  c.fillStyle=g;c.fillRect(0,0,W,128);
+  let cur=0;for(let i=0;i<4;i++)if(t>=STEP_T[i])cur=i;
+  const size=27,r=19,gap=64,pad=14;const ws=STEPS.map(s=>2*r+pad+tw(s,size,600));
+  let x=W/2-(ws.reduce((a,b)=>a+b,0)+gap*3)/2;const y=58;
+  for(let i=0;i<4;i++){
+    const done=i<cur,act=i===cur,k=act?ph(t,STEP_T[i],STEP_T[i]+.35):1;
+    if(act)M.glow(c,x+r,y,80,C.amber,.9*k);
+    c.beginPath();c.arc(x+r,y,r,0,7);
+    if(done){c.fillStyle=rgba(C.green,1);c.fill();c.strokeStyle='rgb(11,10,18)';c.lineWidth=3.5;c.lineCap='round';c.beginPath();c.moveTo(x+r-8,y);c.lineTo(x+r-2,y+6);c.lineTo(x+r+9,y-7);c.stroke();}
+    else if(act){c.fillStyle=rgba(C.amber,.25+.75*k);c.fill();txt(i+1,x+r,y+1,{size:21,weight:700,align:'center',color:[24,16,4]});}
+    else{c.strokeStyle=rgba(C.faint,1);c.lineWidth=2;c.stroke();txt(i+1,x+r,y+1,{size:21,weight:700,align:'center',color:C.faint});}
+    txt(STEPS[i],x+2*r+pad,y+1,{size,weight:600,color:done?[200,204,222]:act?C.text:C.faint});
+    x+=ws[i];
+    if(i<3){c.strokeStyle=rgba(i<cur?C.green:C.faint,i<cur?.9:.55);c.lineWidth=2;c.beginPath();c.moveTo(x+14,y);c.lineTo(x+gap-14,y);c.stroke();x+=gap;}
+  }
+}
+
+// ---------- act 1: source -> facts ----------
+const COMMIT='5be0bdf';
+const PROMPT_A='Make a 30-second explainer video from ',PROMPT_B='github.com/Balance0014/post-quantum-blockchains';
+// Verbatim README excerpts at the pinned commit ("…" marks omitted text).
+const README=["# Post-Quantum Blockchains",
+ "",
+ "A continuously maintained, source-checked map of",
+ "post-quantum cryptography in blockchains: which",
+ "networks use it, for what, and with which limits. …",
+ "",
+ "Data as of November 27, 2026:",
+ "",
+ "- Of the 43 largest blockchains (CoinGecko top 100 with",
+ "  their own network), **3** let holders use a",
+ "  post-quantum signature on mainnet today: NEAR",
+ "  Protocol, Bittensor and Algorand.",
+ "- Of all **68** chains tracked, **26** offer post-quantum",
+ "  signatures on mainnet (19 by default, 7 opt-in).",
+ "- **34** of the 68 had an official account or a core",
+ "  figure post about their quantum plans on X in the last",
+ "  90 days (63 original posts, each checked): …",
+ "…",
+ "**What gets listed:** every claim needs a public primary",
+ "source, such as release notes, a specification,",
+ "governance records or code pinned to a commit, and a",
+ "clear status: on by default, opt-in, testnet, demo or planned. …",
+ "…",
+ "An announcement or press coverage isn't enough on its own."];
+const HL=[
+ {id:"hero",spans:[[2,"source-checked map of"],[3,"post-quantum cryptography in blockchains"]]},
+ {id:"top",spans:[[8,"Of the 43 largest blockchains (CoinGecko top 100 with"],[9,"their own network), **3** let holders use a"],[10,"post-quantum signature on mainnet today"]]},
+ {id:"all",spans:[[12,"Of all **68** chains tracked, **26** offer post-quantum"],[13,"signatures on mainnet (19 by default, 7 opt-in)"]]},
+ {id:"x",spans:[[14,"**34** of the 68 had an official account or a core"],[15,"figure post about their quantum plans on X in the last"],[16,"90 days"]]},
+ {id:"xposts",spans:[[16,"63 original posts, each checked"]]},
+ {id:"rule",spans:[[18,"every claim needs a public primary"],[19,"source"]]},
+ {id:"not_enough",spans:[[23,"An announcement or press coverage isn't enough on its own."]]}];
+HL.forEach((h,k)=>h.t0=BAR+k*BEAT);
+const RX=136,RY=334,RLH=29,RSIZE=20;let MW=12;
+
+function act1(t){
+  // prompt bar
+  const pa=eo(ph(t,0,.35));
+  c.save();c.globalAlpha=pa;
+  rr(200,140,1520,80,18,rgba(C.panel,1),rgba(C.line,1),2);
+  rr(218,156,240,48,12,rgba(C.amber,.13),rgba(C.amber,.6),1.5);
+  txt('source-to-motion',338,181,{size:22,weight:600,fam:MONO,color:C.amber,align:'center'});
+  const full=PROMPT_A+PROMPT_B,PS=fitSize(full,31,22,1200,600),n=Math.floor(clamp((t-.12)/.95)*full.length);
+  const sa=full.slice(0,Math.min(n,PROMPT_A.length)),sb=n>PROMPT_A.length?PROMPT_B.slice(0,n-PROMPT_A.length):'';
+  txt(sa,482,181,{size:PS,weight:500});const xa=482+tw(sa,PS);
+  txt(sb,xa,181,{size:PS,weight:600,color:C.cyan});
+  if(t<1.7&&(t*2.2)%1<.62)rr(xa+tw(sb,PS,600)+4,163,3,36,1,rgba(C.text,.9));
+  c.restore();
+  // README card
+  const a1=eo(ph(t,.4,.95));
+  c.save();c.globalAlpha=a1;c.translate(0,(1-a1)*40);
+  rr(106,250,904,790,18,rgba(C.panel,1),rgba(C.line,1),2);
+  c.fillStyle=rgba(C.line,1);c.fillRect(106,306,904,1.5);
+  txt('README.md',136,279,{size:24,weight:700});
+  txt('commit '+COMMIT,982,279,{size:19,fam:MONO,color:C.dim,align:'right'});
+  for(const h of HL){const sw=clamp((t-h.t0)/.22);if(sw<=0)continue;const fade=t>h.t0+.6?.17:.32;
+    for(const [li,str] of h.spans){const col=README[li].indexOf(str);if(col<0)continue;
+      rr(RX+col*MW-3,RY+li*RLH-14,(str.length*MW+6)*sw,28,5,rgba(C.amber,fade));}}
+  README.forEach((s,i)=>{if(s)md(s,RX,RY+i*RLH,RSIZE,ph(t,.55+i*.022,.8+i*.022));});
+  c.restore();
+  // facts.json card
+  const a2=eo(ph(t,.65,1.2));
+  c.save();c.globalAlpha=a2;c.translate(0,(1-a2)*40);
+  rr(1060,250,750,790,18,rgba(C.panel,1),rgba(C.line,1),2);
+  c.fillStyle=rgba(C.line,1);c.fillRect(1060,306,750,1.5);
+  txt('facts.json',1090,279,{size:24,weight:700,fam:MONO});
+  txt('quoted from README.md',1782,279,{size:19,color:C.dim,align:'right'});
+  HL.forEach((h,k)=>{const ra=ph(t,h.t0+.45,h.t0+.7);if(ra<=0)return;const ry=322+k*101;
+    c.save();c.globalAlpha*=ra;c.translate(0,(1-ra)*10);
+    txt('"'+h.id+'"',1090,ry+14,{size:17,fam:MONO,color:C.cyan});
+    const s=d(h.id),sz=fitSize(s,31,24,630,600);txt(fit(s,sz,630,600),1090,ry+47,{size:sz,weight:600});
+    txt(fit('"'+ev(h.id)+'"',16,640,400,MONO),1090,ry+79,{size:16,fam:MONO,color:C.dim});
+    const sc=1+.35*(1-eo(ph(t,h.t0+.5,h.t0+.8)));tick(1768,ry+44,15*sc);
+    if(k<HL.length-1){c.fillStyle=rgba(C.line,.7);c.fillRect(1090,ry+98,690,1);}
+    c.restore();});
+  c.restore();
+  // quotes in flight
+  HL.forEach((h,k)=>{const p=(t-(h.t0+.12))/.42;if(p<=0||p>=1)return;const q=eo(p);
+    const [li,str]=h.spans.reduce((a,b)=>b[1].length>a[1].length?b:a);const col=README[li].indexOf(str);
+    const sx=RX+col*MW,sy=RY+li*RLH,ex=1090,ey=322+k*101+79;
+    const cx=sx+(ex-sx)*q,cy=sy+(ey-sy)*q-Math.sin(Math.PI*q)*90;const sc=1-.2*q;
+    const s=fit(str,RSIZE,560,400,MONO);
+    c.save();c.globalAlpha=1-ph(p,.75,1);c.translate(cx,cy);c.scale(sc,sc);
+    M.glow(c,tw(s,RSIZE,400,MONO)/2,0,140,C.amber,.7);
+    rr(-8,-18,tw(s,RSIZE,400,MONO)+16,36,8,rgba([40,30,12],.96),rgba(C.amber,.9),1.5);
+    txt(s,0,0,{size:RSIZE,fam:MONO,color:C.amber});c.restore();});
+}
+
+// ---------- claim cards (placeholders with real source types) ----------
+const KIND={
+ release:{src:'src_release',col:[59,130,246]},announce:{src:'src_announce',col:[236,72,153]},
+ spec:{src:'src_spec',col:[20,150,140]},press:{src:'src_press',col:[222,128,10]},
+ code:{src:'src_code',col:[96,112,136]},gov:{src:'src_gov',col:[150,90,230]}};
+const STC={st_default:C.s5,st_optin:C.s4};
+const CW=420,CH=250,GX=900;
+function icon(k,x,y,col){c.save();c.fillStyle=rgba(col,1);c.strokeStyle=rgba(col,1);c.lineJoin='round';
+  if(k==='release'){c.beginPath();c.moveTo(x-18,y-14);c.lineTo(x+6,y-14);c.lineTo(x+20,y);c.lineTo(x+6,y+14);c.lineTo(x-18,y+14);c.closePath();c.fill();M.dot(c,x+5,y,4,C.paper);}
+  if(k==='announce'){c.beginPath();c.moveTo(x-18,y-7);c.lineTo(x-4,y-7);c.lineTo(x+16,y-18);c.lineTo(x+16,y+18);c.lineTo(x-4,y+7);c.lineTo(x-18,y+7);c.closePath();c.fill();c.fillRect(x-12,y+7,6,12);}
+  if(k==='spec')txt('§',x,y+2,{size:42,weight:700,color:col,align:'center'});
+  if(k==='press'){c.lineWidth=3;rr(x-20,y-17,40,34,4,null,rgba(col,1),3);c.fillRect(x-13,y-9,26,5);c.fillRect(x-13,y,11,9);c.fillRect(x+2,y,11,3);c.fillRect(x+2,y+6,11,3);}
+  if(k==='code')txt('</>',x,y+1,{size:24,weight:700,fam:MONO,color:col,align:'center'});
+  if(k==='gov'){rr(x-19,y-4,38,24,4,rgba(col,1));rr(x-10,y-22,20,22,2,rgba(C.paper,1),rgba(col,1),2.5);c.fillStyle='rgba(20,20,30,.7)';c.fillRect(x-12,y-2,24,3);}
+  c.restore();}
+function cardBody(k){const K=KIND[k];
+  rr(0,0,CW,CH,14,rgba(C.paper,1));rr(26,26,64,64,14,rgba(K.col,.15));icon(k,58,58,K.col);
+  rr(108,34,212,22,5,rgba(C.ink,1));bar(108,70,150,11,C.bar);
+  bar(28,112,364,11,C.bar);bar(28,136,326,11,C.bar);bar(28,160,262,11,C.bar);
+  const s=d(K.src),w=tw(s,20,700)+28;rr(28,190,w,36,18,rgba(K.col,1));txt(s,28+w/2,208,{size:20,weight:700,color:[255,255,255],align:'center'});}
+function entryBody(k,st,ox){const K=KIND[k],sc=STC[st];
+  rr(0,0,CW,CH,14,rgba([16,15,24],.97),rgba(sc,.85),2.5);
+  bar(ox,38,176,18,[72,70,94]);bar(ox,70,112,10,[50,48,68]);
+  const s=d(st),w=tw(s,24,700)+30;rr(ox,102,w,44,22,rgba(sc,1));txt(s,ox+w/2,124,{size:24,weight:700,color:C.dark,align:'center'});
+  const s2=d(K.src),w2=tw(s2,19,600)+26;rr(ox,162,w2,34,17,null,rgba(K.col,1),2);txt(s2,ox+w2/2,179,{size:19,weight:600,color:C.soft,align:'center'});
+  tick(Math.max(ox+40,CW-50),CH-44,19);}
+// a card at centre (cx,cy), scale s: left of `split` the claim, right of it the checked entry.
+function cardAt(k,st,cx,cy,s,alpha,split=1e9,rot=0,shadow=true){
+  if(alpha<=.003)return;const w=CW*s,h=CH*s,x=cx-w/2,y=cy-h/2;
+  c.save();c.globalAlpha*=clamp(alpha);
+  if(rot){c.translate(cx,cy);c.rotate(rot);c.translate(-cx,-cy);}
+  if(split>x){c.save();c.beginPath();c.rect(x-60,y-60,Math.min(split,x+w+60)-(x-60),h+120);c.clip();c.translate(x,y);c.scale(s,s);
+    if(shadow){c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=36;c.shadowOffsetY=14;rr(0,0,CW,CH,14,'#000');c.restore();}
+    cardBody(k);c.restore();}
+  if(st&&split<x+w){c.save();c.beginPath();c.rect(split,y-4,x+w+4-split,h+8);c.clip();c.translate(x,y);c.scale(s,s);entryBody(k,st,Math.max(28,(split-x)/s+20));c.restore();}
+  c.restore();}
+
+// ---------- act 2: the tracker film ----------
+const T_TITLE=T_SWEEP+.3,T_GATE=4.4*BAR,T1=7*BAR,T2=9*BAR,T3=11*BAR;
+const HERO=[['release','st_default'],['announce',null],['code','st_optin'],['press',null]];
+const HS=HERO.map((h,i)=>4.75*BAR+i*2*BEAT);
+const DECK={h0:[160,330,.42,0],h1:[380,360,.42,0],d0:[590,320,.32,1],d1:[160,500,.32,1],h2:[380,540,.42,0],d2:[590,500,.32,1],h3:[180,690,.42,0],d3:[400,720,.32,1],d4:[600,680,.32,1]};
+const DECOR={d0:'spec',d1:'gov',d2:'release',d3:'spec',d4:'gov'};
+const DK=Object.keys(DECK);
+function deckPos(key,t){const [x,y,s,l]=DECK[key],i=DK.indexOf(key);return [x+(l?8:14)*Math.max(0,t-T_GATE),y+6*Math.sin(t*1.1+i*1.7),s,l];}
+function kindOf(key){return key[0]==='h'?HERO[+key.slice(1)][0]:DECOR[key];}
+function heroState(i,t){const [k,st]=HERO[i],u=t-HS[i];if(u<0||u>1.3)return null;
+  const [dx,dy,ds]=deckPos('h'+i,HS[i]);const g=eo(ph(u,0,.25));
+  let cx=dx+(520-dx)*g,cy=dy+(580-dy)*g,s=ds+(.85-ds)*g;
+  if(st){const lin=clamp((u-.25)/.8),m=.65*lin+.35*M.ease(lin),dk=ph(u,1.05,1.3);
+    cx+=(1180-520)*m+360*dk;s*=1-.5*dk;return {k,st,cx,cy,s,a:1-dk,rot:0};}
+  const hit=GX-CW*.85/2-3,ap=eo(ph(u,.25,.58));cx+=(hit-520)*ap;
+  const sh=clamp((u-.58)/.3);cx-=Math.sin(sh*Math.PI*5)*14*(1-sh)*(u>.58?1:0);
+  const fl=eio(ph(u,.86,1.3));cx-=150*fl;cy+=300*fl;
+  return {k,st:null,cx,cy,s,a:1-ph(u,1.02,1.3),rot:-.28*fl,hit:bump(u,.55,.62,.75,1.0)};}
+function crossFrac(st){const w=CW*st.s;return (GX-(st.cx-w/2))/w;}
+const ROWS=[];HERO.forEach((h,i)=>{if(h[1])ROWS.push({k:h[0],st:h[1],at:HS[i]+1.15});});
+const sparks=[];{const r=M.rnd(9);for(let i=0;i<26;i++)sparks.push({o:r(),v:.25+r()*.6,dx:(r()-.5)*10});}
+// One tile per chain: [id, in the 43 largest, stage 0-5, posts on X in the 90 days to the check date, has an icon, ticker].
+// Printed by tiles.py from the tracker at commit 5be0bdf with the tracker's own scripts/build_site.py
+// (site_views, headline, x_stats); check date 2026-11-27. Order: CoinGecko rank, then the others A-Z.
+// CHAINS-BEGIN
+const CHAINS=[["bitcoin",1,2,3,1,"BTC"],["ethereum",1,2,3,1,"ETH"],["bnb-chain",1,1,0,1,"BNB"],["xrp-ledger",1,1,1,1,"XRP"],["solana",1,1,1,1,"SOL"],["tron",1,3,3,1,"TRX"],["hyperliquid",1,0,0,1,"HYPE"],["zcash",1,2,1,1,"ZEC"],["dogecoin",1,1,0,1,"DOGE"],["monero",1,1,0,1,"XMR"],["whitechain",1,0,0,1,"WBT"],["cardano",1,1,2,1,"ADA"],["stellar",1,2,2,1,"XLM"],["bitcoin-cash",1,1,0,0,"BCH"],["near",1,4,2,1,"NEAR"],["litecoin",1,1,0,1,"LTC"],["canton-network",1,1,0,1,"CC"],["avalanche",1,0,0,1,"AVAX"],["ton",1,0,0,1,"GRAM"],["sui",1,3,2,1,"SUI"],["hedera",1,1,1,1,"HBAR"],["bittensor",1,4,2,1,"TAO"],["cronos",1,1,1,0,"CRO"],["memecore",1,0,0,1,"M"],["x-layer",1,0,0,1,"OKB"],["bitway",1,0,0,1,"BTW"],["mantle",1,0,0,1,"MNT"],["polkadot",1,1,0,1,"DOT"],["internet-computer",1,1,2,1,"ICP"],["ethereum-classic",1,0,2,1,"ETC"],["kcc",1,0,0,1,"KCS"],["polygon",1,1,0,1,"POL"],["kaspa",1,1,1,1,"KAS"],["algorand",1,4,3,1,"ALGO"],["gate-layer",1,0,0,1,"GT"],["pearl",1,1,0,1,"PEARL"],["cosmos",1,1,2,1,"ATOM"],["injective",1,0,1,1,"INJ"],["pi-network",1,0,0,1,"PI"],["beldex",1,0,0,1,"BDX"],["xdc-network",1,1,0,1,"XDC"],["stacks",1,1,2,1,"STX"],["dash",1,1,0,1,"DASH"],["abelian",0,5,1,1,"ABEL"],["aere-network",0,4,0,0,"AERE"],["cellframe",0,5,0,1,"CELL"],["dilithion",0,5,0,1,"DIL"],["discrete",0,5,2,1,"XDS"],["minima",0,5,0,1,"MINIMA"],["mochimo",0,5,0,1,"MCM"],["neptune-cash",0,5,0,1,"NPT"],["nervos-ckb",0,4,1,1,"CKB"],["nexus",0,4,0,1,"NXS"],["parano1d",0,5,2,0,"NOID"],["qanplatform",0,2,1,1,"QANX"],["qbit",0,5,1,1,"QBT"],["qorechain",0,5,2,1,"QOR"],["qrl",0,5,3,1,"QRL"],["qtcchain",0,5,0,1,"QTC"],["quantaureum",0,2,0,0,"QAU"],["quantumcoin",0,5,2,1,"Q"],["quantus",0,5,3,1,"QTC"],["raqcoin",0,5,0,1,"RAQ"],["soqucoin",0,5,1,1,"SOQ"],["splendor-quantum",0,5,2,1,"SPLD"],["starknet",0,4,3,1,"STRK"],["tidecoin",0,5,2,1,"TDC"],["xcoin",0,5,0,0,"XID"]];
+// CHAINS-END
+// The tracker counts a chain as usable on mainnet at stage 4 (opt-in) or 5 (by default), the same rule for the 43 and all chains.
+const N=CHAINS.length,NTOP=CHAINS.filter(c=>c[1]).length,idx=f=>CHAINS.map((c,i)=>f(c)?i:-1).filter(i=>i>=0);
+const TOP3=idx(c=>c[1]&&c[2]>=4),LIT=new Set(idx(c=>c[2]>=4)),XSET=new Set(idx(c=>c[3]>0));
+const XORD=new Map([...XSET].map((i,k)=>[i,k])),NPOSTS=CHAINS.reduce((s,c)=>s+c[3],0);
+const NAMES=['n_near','n_bittensor','n_algorand'];
+// Each chain's own icon, copied from the tracker at the same commit (icons/SOURCES.json records where each came from).
+const ICONS=new Map();
+const iconsReady=Promise.all(CHAINS.filter(ch=>ch[4]).map(ch=>new Promise(ok=>{const im=new Image();
+  im.onload=()=>{ICONS.set(ch[0],im);ok();};im.onerror=()=>ok();im.src='icons/'+ch[0]+'.png';})));
+// the 43 largest fill the first rows; the other chains start on a fresh row
+const MX0=110,MY0=318,MS=64,MG=10,MC=11,GAP2=18,ROWS1=Math.ceil(NTOP/MC);
+const tileXY=i=>{const k=i<NTOP?i:ROWS1*MC+(i-NTOP);return [MX0+(k%MC)*(MS+MG)+MS/2,MY0+Math.floor(k/MC)*(MS+MG)+(i<NTOP?0:GAP2)+MS/2];};
+const XB=[];{const r=M.rnd(5);for(let i=0;i<NPOSTS;i++)XB.push({j:r()*.25});}
+// The film refuses to render if what it draws doesn't match the numbers it quotes.
+const nums=s=>(String(s).match(/\d+/g)||[]).map(Number);
+function countCheck(){
+  const draw={top:TOP3.length,top_n:NTOP,all:LIT.size,all_n:N,all_def:idx(c=>c[2]===5).length,all_opt:idx(c=>c[2]===4).length,x:XSET.size,x_n:N,xposts:XB.length};
+  const want=[['top',0,draw.top],['top',1,draw.top_n],['all',0,draw.all],['all',1,draw.all_n],['all_def',0,draw.all_def],['all_opt',0,draw.all_opt],['x',0,draw.x],['x',1,draw.x_n],['xposts',0,draw.xposts]];
+  const bad=want.filter(([id,k,v])=>nums(d(id))[k]!==v).map(([id,k,v])=>id+': the quote says '+nums(d(id))[k]+', the film draws '+v);
+  if(NAMES.length!==draw.top)bad.push(NAMES.length+' name chips for '+draw.top+' lit tiles');
+  TOP3.forEach((i,k)=>{if(NAMES[k]!=='n_'+CHAINS[i][0])bad.push('name chip '+NAMES[k]+' sits on tile '+CHAINS[i][0]);});
+  const withIcon=CHAINS.filter(ch=>ch[4]).length;
+  if(ICONS.size!==withIcon)bad.push(ICONS.size+' icons loaded for '+withIcon+' chains that have one');
+  if(bad.length)throw new Error('count check failed: '+bad.join('; '));
+  return Object.assign(draw,{icons:ICONS.size});}
+function bubble(x,y,w,h,col,a){c.save();c.globalAlpha*=a;rr(x,y,w,h,8,rgba(col,1));c.fillStyle=rgba(col,1);c.beginPath();c.moveTo(x+10,y+h-1);c.lineTo(x+8,y+h+8);c.lineTo(x+20,y+h-1);c.fill();
+  bar(x+8,y+9,w-20,5,[30,30,46]);bar(x+8,y+18,w-30,5,[30,30,46]);c.restore();}
+// a chain's icon on a white plate, as the tracker website shows it; `lit` 0..1 from grey and dim to full colour
+function chainIcon(id,ticker,r,lit){const im=ICONS.get(id);
+  if(!im){txt(ticker,0,1,{size:Math.round(r*.62),weight:700,fam:MONO,align:'center',color:mix(C.faint,C.dark,lit)});return;}
+  c.save();c.beginPath();c.arc(0,0,r,0,7);c.clip();
+  if(lit<1){c.save();c.filter='grayscale(1)';c.globalAlpha*=.42;c.fillStyle='#fff';c.fillRect(-r,-r,2*r,2*r);c.drawImage(im,-r,-r,2*r,2*r);c.restore();}
+  if(lit>0){c.save();c.globalAlpha*=lit;c.fillStyle='#fff';c.fillRect(-r,-r,2*r,2*r);c.drawImage(im,-r,-r,2*r,2*r);c.restore();}
+  c.restore();
+  c.beginPath();c.arc(0,0,r,0,7);c.strokeStyle=rgba(mix([70,69,86],C.dark,lit),.9);c.lineWidth=1.5;c.stroke();}
+function chip(id,label,x,y,col,a){const w=tw(label,26,700)+36+40;c.save();c.globalAlpha*=a;
+  rr(x,y,w,50,25,rgba([28,24,48],1),rgba(col,1),2);c.translate(x+27,y+25);chainIcon(id,'',15,1);c.translate(-(x+27),-(y+25));
+  txt(label,x+48,y+25,{size:26,weight:700,color:col});c.restore();return w;}
+
+function film(t,ft){
+  const out=ph(t,T1-.4,T1);
+  // title: the tracker's mark, name and one line
+  const ta=ph(t,T_TITLE,T_TITLE+.5)*(1-ph(t,T_GATE-.45,T_GATE));
+  if(ta>0){const sy=(1-eo(ph(t,T_TITLE,T_TITLE+.7)))*30;
+    logo(960-56,248+sy,112,ta);
+    txt(d('name'),960,460+sy,{size:104,weight:700,align:'center',alpha:ta});
+    wrap(d('hero'),46,1400,600).forEach((s,j)=>txt(s,960,566+sy+j*58,{size:46,weight:600,color:C.violet,align:'center',alpha:ta}));
+    txt(d('scope'),960,708+sy,{size:32,color:C.soft,align:'center',alpha:ta});}
+  // gate
+  const pg=eo(ph(t,T_GATE,T_GATE+.6))*(1-out);
+  let pass=0,hitv=0,hitY=580;
+  HERO.forEach((h,i)=>{const st=heroState(i,t);if(!st)return;if(st.st){const f=crossFrac(st);if(f>0&&f<1)pass=Math.max(pass,Math.sin(Math.PI*f));}else if(st.hit>hitv){hitv=st.hit;hitY=st.cy;}});
+  if(pg>0){const hh=330*pg,y0=575,col=mix(C.cyan,C.red,hitv);
+    const gr=c.createLinearGradient(GX-70,0,GX+70,0);gr.addColorStop(0,rgba(col,0));gr.addColorStop(.5,rgba(col,.16+.2*hitv));gr.addColorStop(1,rgba(col,0));
+    c.fillStyle=gr;c.fillRect(GX-70,y0-hh,140,2*hh);
+    c.fillStyle=rgba(mix([220,246,255],[255,170,170],hitv),.95);c.fillRect(GX-1.5,y0-hh,3,2*hh);
+    for(const sp of sparks){const yy=y0-hh+((sp.o+ft*sp.v)%1)*2*hh;M.glow(c,GX+sp.dx,yy,26,col,.8*pg);M.dot(c,GX+sp.dx*.3,yy,2,[230,250,255],.9*pg);}
+    if(hitv>0)M.glow(c,GX,hitY,300,C.red,.9*hitv);}
+  // deck of claim cards
+  DK.forEach(key=>{const isH=key[0]==='h',i=+key.slice(1);if(isH&&t>=HS[i])return;
+    const [x,y,s,l]=deckPos(key,t);const a=ph(t,T_GATE+.05+DK.indexOf(key)*.03,T_GATE+.5+DK.indexOf(key)*.03)*(l?.55:1)*(1-out);
+    cardAt(kindOf(key),null,x,y,s,a);});
+  // data/chains.json panel
+  const pa=eo(ph(t,T_GATE+.1,T_GATE+.7))*(1-out);
+  if(pa>0){c.save();c.globalAlpha=pa;c.translate(0,(1-eo(ph(t,T_GATE+.1,T_GATE+.7)))*40);
+    rr(1380,240,460,700,18,rgba(C.panel,.98),rgba(C.line,1),2);c.fillStyle=rgba(C.line,1);c.fillRect(1380,298,460,1.5);
+    logo(1398,256,28);txt(d('file'),1438,270,{size:22,weight:600,fam:MONO});
+    ROWS.forEach((R,i)=>{if(t<R.at)return;const yy=334+i*54,a=ph(t,R.at,R.at+.22),fl=1-ph(t,R.at+.2,R.at+1.0);c.save();c.globalAlpha*=a;
+      if(fl>0)rr(1404,yy-22,414,44,8,rgba(C.violet,.14*fl));
+      txt(i+1,1424,yy,{size:16,fam:MONO,color:C.faint,align:'right'});bar(1440,yy-7,96,14,[72,70,94]);
+      const s=d(R.st),w=tw(s,17,700)+22;rr(1552,yy-15,w,30,15,rgba(STC[R.st],1));txt(s,1552+w/2,yy,{size:17,weight:700,color:C.dark,align:'center'});
+      tick(1806,yy,12);c.restore();});
+    c.restore();}
+  const ra=ph(t,T_GATE+.45,T_GATE+.95)*(1-out);
+  if(ra>0){const s=d('rule'),sz=46,x0=W/2-tw(s,sz,600)/2,key='public primary source',ix=s.toLowerCase().indexOf(key);
+    const pre=ix>=0?s.slice(0,ix):s,mid=ix>=0?s.slice(ix,ix+key.length):'',post=ix>=0?s.slice(ix+key.length):'';
+    txt(pre,x0,186,{size:sz,weight:600,color:C.soft,alpha:ra});const xm=x0+tw(pre,sz,600);
+    if(pass>0)M.glow(c,xm+tw(mid,sz,700)/2,186,150,C.green,pass*ra);
+    txt(mid,xm,186,{size:sz,weight:700,color:mix(C.text,C.green,pass),alpha:ra});txt(post,xm+tw(mid,sz,700),186,{size:sz,weight:600,color:C.soft,alpha:ra});}
+  const ba2=ph(t,T_GATE+.5,T_GATE+1.0)*(1-out);
+  if(ba2>0){let nb=0;HERO.forEach((h,i)=>{if(!h[1])nb=Math.max(nb,bump(t-HS[i],.5,.65,1.1,1.3));});
+    const na=clamp(nb*2-1),ba=1-clamp(nb*2),lines=[[d('status'),ba,C.line,C.soft],[d('not_enough'),na,C.red,[255,214,214]]];
+    for(const [s,a,bc,tc] of lines){if(a<=.003)continue;const w=tw(s,28,600)+64;c.save();c.globalAlpha=ba2*a;
+      rr(W/2-w/2,966,w,64,14,rgba([14,13,22],.96),rgba(bc,1),2);txt(s,W/2,999,{size:28,weight:600,color:tc,align:'center'});c.restore();}}
+  HERO.forEach((h,i)=>{const st=heroState(i,t);if(!st)return;
+    if(st.st){const f=crossFrac(st);if(f>0&&f<1)M.glow(c,GX,st.cy,320,C.green,.55*Math.sin(Math.PI*f));}
+    cardAt(st.k,st.st,st.cx,st.cy,st.s,st.a*(1-out),st.st?GX:1e9,st.rot);});
+  // ----- the map: one tile per chain, with its own icon; each scene lights only the chains its caption counts -----
+  const xo=ph(t,T3,T3+.4);
+  for(let i=0;i<N;i++){const [x,y]=tileXY(i),first=i<NTOP,ch=CHAINS[i],stc=ch[2]===5?C.s5:C.s4;
+    const a=first?eo(ph(t,T1+.05+i*.016,T1+.35+i*.016)):eo(ph(t,T2+.1+(i-NTOP)*.028,T2+.4+(i-NTOP)*.028));if(a<=0)continue;
+    const top3=TOP3.indexOf(i),lit1=top3>=0?ph(t,T1+2*BEAT+top3*BEAT/2,T1+2*BEAT+top3*BEAT/2+.3):0,lit2=(LIT.has(i)&&top3<0)?ph(t,T2+.5+(i-NTOP)*.028,T2+.8+(i-NTOP)*.028):0;
+    const pulse2=bump(t,T2+1.3,T2+1.5,T2+1.8,T2+2.4),xk=XORD.has(i)?XORD.get(i):-1,xl=xk>=0?ph(t,T3+.35+xk*.02,T3+.65+xk*.02):0;
+    const litK=Math.max(lit1,lit2)*(1-xo);
+    let col=mix(C.tile,stc,litK);col=mix(col,C.gold,xl);
+    const iconLit=Math.max(litK,xl);
+    c.save();c.globalAlpha=a;const sc=.6+.4*a;c.translate(x,y);c.scale(sc,sc);
+    if(top3>=0&&lit1>0)M.glow(c,0,0,120,C.violet,.9*lit1*(1-ph(t,T2,T2+.6)));
+    if(LIT.has(i)&&pulse2>0)M.glow(c,0,0,90,C.violet,.6*pulse2*(1-xo));
+    if(xl>0)M.glow(c,0,0,90,C.gold,.6*bump(t-(T3+.35+xk*.02),0,.25,.4,.9));
+    rr(-MS/2,-MS/2,MS,MS,12,rgba(col,1),rgba(mix(C.tileLine,col,Math.max(litK,xl)),1),1.5);
+    chainIcon(ch[0],ch[5],21,iconLit);c.restore();}
+  const la=ph(t,T1+.1,T1+.5)*(1-ph(t,T2,T2+.3));
+  if(la>0)txt(d('top_def'),MX0,272,{size:20,color:C.dim,alpha:la});
+  const RX2=990;
+  // 3 of the 43
+  const tA=ph(t,T1+1.5*BEAT,T1+1.5*BEAT+.4)*(1-ph(t,T3-.3,T3));
+  if(tA>0){txt(d('asof'),RX2,262,{size:24,color:C.dim,alpha:tA});
+    leadLines(d('top'),RX2,322,40,850,52,/^\d+ of the \d+/,C.violet,tA);
+    let x=RX2;NAMES.forEach((id,j)=>{const at=T1+2*BEAT+j*BEAT/2,a=ph(t,at,at+.3);x+=chip(CHAINS[TOP3[j]][0],d(id),x,462,C.violet,a*tA)+14;});}
+  // 26 of all 68
+  const aA=ph(t,T2+.5,T2+.9)*(1-ph(t,T3-.3,T3));
+  if(aA>0){leadLines(d('all'),RX2,592,34,850,46,/^\d+ of all \d+/,C.s5,aA);
+    const nd=nums(d('all_def'))[0],no=nums(d('all_opt'))[0],nt=nd+no;
+    const bw=850,bx=RX2,by=700,k=eio(ph(t,T2+1.0,T2+1.6)),d1=bw*nd/nt*k,d2=bw*no/nt*k;
+    c.save();c.globalAlpha=aA;rr(bx,by,bw,44,10,rgba(C.panel,1));
+    if(d1>2)rr(bx,by,d1,44,10,rgba(C.s5,1));if(d2>2)rr(bx+bw*nd/nt,by,d2,44,10,rgba(C.s4,1));
+    const la2=ph(t,T2+1.4,T2+1.8);txt(d('all_def'),bx+18,by+23,{size:22,weight:700,color:C.dark,alpha:la2});
+    txt(d('all_opt'),bx+bw*nd/nt+16,by+23,{size:22,weight:700,color:C.dark,alpha:la2});c.restore();}
+  // posts on X
+  const xA=ph(t,T3+.1,T3+.5);
+  if(xA>0){const nl=leadLines(d('x'),RX2,300,38,860,50,/^\d+ of the \d+/,C.gold,xA);
+    const y0=300+nl*50+34,bw=46,bh=30,gx=16,gy=18,per=14;
+    XB.forEach((b,i)=>{const at=T3+.5+i*.015+b.j*.15,a=eo(ph(t,at,at+.25));if(a<=0)return;const x=RX2+(i%per)*(bw+gx),y=y0+Math.floor(i/per)*(bh+gy);
+      bubble(x,y+(1-a)*14,bw,bh,[200,198,222],a);const tk=ph(t,at+.35,at+.55);if(tk>0){c.save();c.globalAlpha=tk;tick(x+bw-4,y+4,9);c.restore();}});
+    const pA=ph(t,T3+1.5,T3+1.9);txt(d('xposts'),RX2,y0+Math.ceil(XB.length/per)*(bh+gy)+26,{size:30,weight:700,color:C.gold,alpha:pA});}
+  const fA=ph(t,T3+1.3,T3+1.7);
+  if(fA>0){txt(d('limit')+'  ·  '+d('submit'),RX2,925,{size:24,color:C.soft,alpha:fA});
+    logo(RX2,955,40,fA);txt(d('site'),RX2+54,976,{size:28,weight:600,fam:MONO,color:C.violet,alpha:fA});}
+  // production tags
+  const tg=ph(t,T_SWEEP+.6,T_SWEEP+1.1);
+  if(tg>0){M.dot(c,62,150,7,C.red,tg*(.6+.4*Math.sin(ft*5)));txt('output.mp4',80,151,{size:21,fam:MONO,weight:600,alpha:tg});
+    txt('rendered locally',80+tw('output.mp4 ',21,600,MONO),151,{size:21,color:C.dim,alpha:tg});
+    txt('README.md @ '+COMMIT,1862,151,{size:19,color:C.dim,align:'right',alpha:tg});}
+}
+
+// ---------- act 3: source check + end card ----------
+const LEDGER=['rule','not_enough','top','all','x','xposts','limit','site'];
+function act3(t){
+  const k=eio(ph(t,T_CHECK,T_CHECK+.8)),sc=1-.6*k,tx=100*k,ty=262*k;
+  c.save();c.translate(tx,ty);c.scale(sc,sc);c.beginPath();c.rect(0,0,W,H);c.clip();
+  c.drawImage(bgc,0,0);film(Math.min(t,T_CHECK-.05),t);c.restore();
+  if(k>0){rr(tx,ty,W*sc,H*sc,10,null,rgba(C.line,k),2);
+    const a=ph(t,T_CHECK+.5,T_CHECK+1.0);M.dot(c,112,726,7,C.red,a);txt('output.mp4',130,727,{size:21,fam:MONO,weight:600,alpha:a});
+    txt('rendered locally with FFmpeg',130+tw('output.mp4 ',21,600,MONO),727,{size:21,color:C.dim,alpha:a});
+    const va=ph(t,T_CHECK+1.0,T_CHECK+1.5);c.save();c.globalAlpha=va;rr(100,770,768,150,14,rgba([14,13,22],.96),rgba(C.line,1),2);
+    txt('$ python scripts/verify.py --video output.mp4 \\',126,808,{size:18,fam:MONO,color:C.dim});
+    txt('    --facts facts.json --source-json source.json …',126,838,{size:18,fam:MONO,color:C.dim});
+    txt('{"facts_checked": '+Object.keys(FACTS).length+', …}',126,882,{size:22,fam:MONO,weight:600,color:C.green});c.restore();
+    const ha=ph(t,T_CHECK+.4,T_CHECK+.9);txt('Source check',940,284,{size:46,weight:700,alpha:ha});
+    txt('Each line in the film, beside its exact quote in README.md @ '+COMMIT,940,336,{size:23,color:C.dim,alpha:ha});
+    let y=392;LEDGER.forEach((id,i)=>{const s=d(id),one=tw(s,26,600)<=860,ls=one?[s]:wrap(s,24,860,600),y0=y;y+=one?74:74+29*(ls.length-1);
+      const a=ph(t,T_CHECK+.7+i*BEAT/2,T_CHECK+1.0+i*BEAT/2);if(a<=0)return;
+      c.save();c.globalAlpha=a;c.translate((1-a)*24,0);tick(958,y0,16);
+      ls.forEach((l,j)=>txt(l,992,y0-2+j*29,{size:one?fitSize(s,30,26,860,600):24,weight:600,fam:id==='site'?MONO:SG}));
+      txt(fit('"'+ev(id)+'"',17,860,400,MONO),992,y0+28+29*(ls.length-1),{size:17,fam:MONO,color:C.dim});c.restore();});}
+  // end card
+  const ov=ph(t,T_END-.3,T_END+.2);
+  if(ov>0){c.fillStyle=`rgba(11,10,18,${ov})`;c.fillRect(0,0,W,H);
+    const a=i=>ph(t,T_END+i*.18,T_END+.5+i*.18);M.glow(c,960,330,520,C.amber,.35*ov);
+    txt('Source to Motion',960,300,{size:124,weight:700,align:'center',alpha:a(0)});
+    txt('Turn a repo or document into a short, source-checked explainer video.',960,410,{size:40,color:C.soft,align:'center',alpha:a(1)});
+    const pills=['Claude Code','Codex','Renders locally','Open source, MIT'];const pw=pills.map(p=>tw(p,26,600)+44);
+    let x=960-(pw.reduce((s,v)=>s+v,0)+18*3)/2;c.save();c.globalAlpha=a(2);
+    pills.forEach((p,i)=>{rr(x,478,pw[i],52,26,rgba(C.panel,1),rgba(i<2?C.cyan:C.line,1),2);txt(p,x+pw[i]/2,505,{size:26,weight:600,align:'center',color:i<2?C.cyan:C.soft});x+=pw[i]+18;});c.restore();
+    txt('github.com/Balance0014/source-to-explainer-video',960,612,{size:38,weight:600,fam:MONO,color:C.amber,align:'center',alpha:a(3)});
+    txt('by Balance Zhao',960,670,{size:28,color:C.dim,align:'center',alpha:a(3)});
+    // the tracker this film is about, with its live website
+    const ka=a(4);if(ka>0){const s1=d('name'),s2=d('site'),w=Math.max(tw(s1,30,700),tw(s2,32,600,MONO))+96+56;const bx=960-w/2;
+      c.save();c.globalAlpha=ka;rr(bx,770,w,128,20,rgba([24,21,40],1),rgba(C.s4,.9),2);c.restore();
+      logo(bx+36,798,72,ka);txt(s1,bx+132,812,{size:30,weight:700,alpha:ka});
+      txt(s2,bx+132,856,{size:32,weight:600,fam:MONO,color:C.violet,alpha:ka});}
+    txt('Made from the README of github.com/Balance0014/post-quantum-blockchains at commit '+COMMIT+', a tracker by the same author.',960,1030,{size:20,color:C.faint,align:'center',alpha:a(5)});}
+}
+
+function render(t,facts){
+  FACTS=facts||window.__sourceFacts||{};countCheck();
+  c.drawImage(bgc,0,0);
+  if(t<T_SWEEP+.75){act1(t);
+    if(t>=T_SWEEP){const sx=-60+(W+120)*eio(ph(t,T_SWEEP,T_SWEEP+.75));
+      c.save();c.beginPath();c.rect(0,0,Math.max(0,sx),H);c.clip();c.drawImage(bgc,0,0);film(t,t);c.restore();
+      M.glow(c,sx,H/2,420,C.amber,.9);c.fillStyle=rgba([255,236,200],.95);c.fillRect(sx-2,0,4,H);}}
+  else if(t<T_CHECK){film(t,t);}
+  else act3(t);
+  if(t<T_END+.3)rail(t);
+}
+window.SCENE={width:W,height:H,fps:24,duration:30,ready:false,render,counts:countCheck};
+Promise.all([document.fonts.load("600 40px 'Space Grotesk'"),document.fonts.load("700 40px 'Space Grotesk'"),iconsReady]).then(()=>{
+  c.font=fnt(100,400,MONO);MW=c.measureText('M').width/100*RSIZE;window.SCENE.ready=true;});
+</script></body></html>

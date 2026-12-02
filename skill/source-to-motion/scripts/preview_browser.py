@@ -29,6 +29,9 @@ def main() -> None:
             page.goto(a.scene.resolve().as_uri(), wait_until="load", timeout=30000)
             page.wait_for_function("window.SCENE && window.SCENE.ready === true", timeout=30000)
             duration = float(page.evaluate("SCENE.duration"))
+            width, height = page.evaluate("() => [SCENE.width, SCENE.height]")
+            # Match the canvas so wide (16:9) scenes are not cropped to the default viewport.
+            page.set_viewport_size({"width": int(width), "height": int(height)})
             times = a.times or [0, duration * .48, duration * .92]
             page.evaluate("facts => { window.__sourceFacts = facts }", facts)
             canvas = page.locator("canvas#frame")

@@ -1,42 +1,63 @@
-# Source to Motion: turn a repo or document into an explainer video
+# Source to Motion: turn a GitHub repo or document into an explainer video
 
-**English** · [简体中文](README.zh-CN.md) · by [Balance Zhao](https://x.com/balance0014)
+**English** · [简体中文](README.zh-CN.md) · MIT · Python 3.10+ and FFmpeg · no API key · by [Balance Zhao](https://x.com/balance0014)
 
-**Turn a project link or document into a short, original motion video. Keep the numbers honest.**
+**Need a short video of your project without a day in a video editor, or claims on screen your docs never made? This skill has Claude Code or Codex quote every on-screen fact from your README or docs, animate how the product works, and render the MP4 on your own machine.**
 
-Source to Motion (published here as `source-to-explainer-video`) is an open-source **agent skill** for making short explainer videos, not a hosted video service. It's for people who need a short video about a repo, product, or document and want every number on screen to match the source. Give your coding agent a GitHub repo, product site, PDF, Word document, or brief. The agent researches how the product works, chooses an original visual mechanism, writes an editable animation, renders the MP4 locally, and records displayed facts against source excerpts.
+[![Demo: the skill reads the README of a post-quantum blockchain tracker, quotes seven facts into facts.json, renders a 30-second explainer, then shows each on-screen line beside its exact README quote](media/demo-post-quantum.gif)](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pq-tracker-demo-preview.mp4)
+
+▶ [Watch the 30-second MP4 with sound](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pq-tracker-demo-preview.mp4) · [How it was made: prompt, facts, scene](examples/post-quantum-tracker/README.md)
+Made with Claude Code from the README of [Post-Quantum Blockchains](https://github.com/Balance0014/post-quantum-blockchains), a source-checked tracker by the same author.
+
+If it saves you an afternoon in a video editor, a star helps others find it.
+
+Install for Claude Code and Codex in one line:
+
+```bash
+npx skills add https://github.com/Balance0014/source-to-explainer-video/tree/skill-only -g -a claude-code codex -y
+```
+
+Then ask your agent: *"Use source-to-motion to make a 30-second explainer video from https://github.com/you/your-repo."* Python requirements and FFmpeg are covered in [Install](#install).
+
+## What it is, who it's for, how it differs
+
+- **What it is.** An open-source agent skill: a `SKILL.md` workflow plus small Python scripts. Your agent reads a GitHub repo, website, PDF, Word file or brief, writes `facts.json`, authors an animation, and renders an H.264 MP4 locally with FFmpeg. It is not a hosted video service.
+- **Who it's for.** Open-source maintainers, indie makers and dev-tool teams who need a launch, README or social video and want what it says to match the docs.
+- **How it differs.** Every product word or number on screen is a `display` value tied to an exact quote from the source. `scripts/verify.py` fails if a quote isn't in the extracted source, or if a displayed number isn't in its quote. The animation is written for how that product works rather than picked from a template, and you keep the editable scene. Nothing is uploaded, and the scripts make no model API calls.
+
+## Examples at a glance
 
 [![Animated excerpts from four different content-directed films](media/showreel.gif)](examples/director-tests/README.md)
 
 [Watch the content-directed films](examples/director-tests/README.md) · [First-generation GitHub films](examples/SHOWCASE.md) · [看中文仪表盘](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pulse-atlas-zh-preview.mp4)
 
-The [first-generation gallery](examples/SHOWCASE.md) remains available for comparison.
-
 The skill provides a repeatable research and production workflow, source extraction, a fact manifest, local Pillow or optional browser-canvas rendering with FFmpeg, procedural audio, and a verification script. The [content-directed tests](examples/director-tests/README.md) exercise dependency traversal, analytical data flow, a private device mesh, builder-signal discovery, and recursive code search as different visual systems. The earlier six GitHub films share a dashboard composition and remain available as a first-generation baseline; they do not by themselves prove broad style diversity.
 
-## Try it with Codex
+## Install
 
-Requirements: Python 3.10+, FFmpeg on your `PATH`, and a coding agent able to run local Python. Optional image generation uses **your own** agent/tool access. The scripts themselves make no model API calls and need no API key.
+Requirements: Python 3.10+, FFmpeg on your `PATH`, and Claude Code, Codex or another coding agent that can run local Python. Optional image generation uses **your own** agent/tool access. The scripts themselves make no model API calls and need no API key.
 
-The [skills CLI](https://www.skills.sh/docs/cli) installs the small `skill-only` branch of **this same repository** into Codex. The gallery stays on `main`; the installed skill is about 0.3 MB and does not include the MP4 case studies:
+The [skills CLI](https://www.skills.sh/docs/cli) installs the small `skill-only` branch of **this same repository**. The gallery stays on `main`; the installed skill is under 0.5 MB and does not include the MP4 case studies. This line installs it for both Claude Code and Codex; use `-a claude-code` or `-a codex` for just one:
 
 ```bash
-npx skills add https://github.com/Balance0014/source-to-explainer-video/tree/skill-only -g -a codex -y
+npx skills add https://github.com/Balance0014/source-to-explainer-video/tree/skill-only -g -a claude-code codex -y
 ```
 
-Then install `requirements.txt` from the installed directory shown by the CLI and check FFmpeg:
+Then, from the installed directory the CLI prints (for example `~/.agents/skills/source-to-motion`), install the Python requirements and check FFmpeg. The browser renderer used by the newer films also needs Chromium for Playwright:
 
 ```bash
+python3 -m pip install -r requirements-browser.txt
+python3 -m playwright install chromium
 ffmpeg -version
 ```
 
-Open a new Codex chat and say:
+Open a new chat and say:
 
-> Use $source-to-motion to make a 12-second cinematic video from https://github.com/astral-sh/uv. Use source-backed wording and numbers. Deliver the MP4 and editable project.
+> Use source-to-motion to make a 12-second cinematic video from https://github.com/astral-sh/uv. Use source-backed wording and numbers. Deliver the MP4 and editable project.
 
-To make a Chinese video from an English source, state the output language explicitly:
+In Codex you can also call it as `$source-to-motion`. To make a Chinese video from an English source, state the output language explicitly:
 
-> Use $source-to-motion to turn this English product brief into a 10-second Chinese motion video. Keep the original evidence quotes and verify every translated metric.
+> Use source-to-motion to turn this English product brief into a 10-second Chinese motion video. Keep the original evidence quotes and verify every translated metric.
 
 You can replace the link with a product page, local PDF, Word file, or a brief. The user chooses the output language; if none is given, the skill follows the source language. For formats the extractor cannot read directly, the agent can use its native file/vision tools and continue through the same fact and render workflow. A source that cannot be read cannot yield verified claims.
 
@@ -55,6 +76,10 @@ You can replace the link with a product page, local PDF, Word file, or a brief. 
 The verifier is a guardrail, not a fact-checking oracle. It finds exact excerpts and catches numeric additions; the agent still needs to check meaning, units, attribution, legibility, pacing, and the actual video. A publisher's benchmark is labeled as that publisher's claim.
 
 ## Examples
+
+### Post-Quantum Blockchains: the skill's own steps, start to finish
+
+The [demo at the top](examples/post-quantum-tracker/README.md) is a 30-second, 16:9 film made with Claude Code from the commit-pinned README of [Post-Quantum Blockchains](https://github.com/Balance0014/post-quantum-blockchains), a source-checked map of post-quantum cryptography in blockchains by the same author. It shows the whole run: the README excerpt, the seven quotes lifted into `facts.json`, the film itself (a gate that only public primary sources pass, then the README's own counts as tiles carrying each chain's icon, data as of November 27, 2026: of the 43 largest blockchains, 3 let holders use a post-quantum signature on mainnet; of all 68 chains tracked, 26 offer one; and 34 of the 68 posted about their quantum plans on X in the last 90 days), the tracker's website, and a check that sets each on-screen line beside its exact quote. The soundtrack is an original 128 BPM track synthesised by [`music.py`](examples/post-quantum-tracker/music.py), with no third-party audio. Its [facts](examples/post-quantum-tracker/facts.json), [direction brief](examples/post-quantum-tracker/direction.md) and [editable scene](examples/post-quantum-tracker/scene.html) are in the repository.
 
 ### Content-directed stress tests
 
@@ -138,7 +163,7 @@ No. Output is H.264 motion graphics with an optional original music bed made by 
 8 to 20 seconds by default.
 
 **Which agents does it work with?**  
-The install steps here are for Codex. The skill needs an agent that can run local Python; other agents aren't documented yet.
+Claude Code and Codex. The one-line install above sets it up for both, and the post-quantum tracker demo was made with Claude Code. Any agent that can read a `SKILL.md` and run local Python can follow the same steps.
 
 ## Development
 
@@ -146,7 +171,7 @@ The install steps here are for Codex. The skill needs an agent that can run loca
 python3 -m unittest discover -s tests -v
 ```
 
-Licensed under MIT. The bundled Chinese sample font retains its [SIL Open Font License](assets/fonts/OFL.txt). Example uv source content remains attributable to [Astral's uv project](https://github.com/astral-sh/uv); the uv video is an unofficial demo. The Pulse Atlas brief is fictional test material.
+Licensed under MIT. The bundled Chinese sample font retains its [SIL Open Font License](assets/fonts/OFL.txt). Example uv source content remains attributable to [Astral's uv project](https://github.com/astral-sh/uv); the uv video is an unofficial demo. The chain icons in the post-quantum demo are each project's own mark, with their sources in [`SOURCES.json`](examples/post-quantum-tracker/icons/SOURCES.json); they are not covered by the MIT licence. The Pulse Atlas brief is fictional test material.
 
 ---
 

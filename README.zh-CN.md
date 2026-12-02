@@ -1,40 +1,59 @@
-# Source to Motion
+# Source to Motion：把 GitHub 仓库或文档做成讲解短视频
 
-[English](README.md) · **简体中文**
+[English](README.md) · **简体中文** · MIT · Python 3.10+ 和 FFmpeg · 不需要 API Key · 作者 [Balance Zhao](https://x.com/balance0014)
 
-**给一个项目链接或文档，做出有真实动态、数字有出处的短视频。**
+**想给项目做一支短视频，又不想在剪辑软件里耗一天、也不想画面上冒出文档里没有的说法？这个技能让 Claude Code 或 Codex 从你的 README 和文档里逐字引用画面上的每一条事实，把产品怎么工作做成动画，在你自己的电脑上渲染出 MP4。**
 
-Source to Motion（仓库名 `source-to-explainer-video`）是一套开源的 **Agent Skill + 本地视频工具**，用来做讲解短视频（explainer video），不是云端视频服务。适合要给仓库、产品或文档做一支短视频、又要画面上每个数字都对得上原文的人。把 GitHub 仓库、产品网站、PDF、Word 或产品简介交给自己的 Codex，Agent 先研究产品与行业，弄清真实的“输入 → 工作过程 → 输出”，再设计与内容匹配的动态画面、编写可编辑动画、在本机渲染 MP4，并把画面上的产品事实和原文对应起来。
+[![演示：技能读取一个抗量子区块链追踪项目的 README，把七处原文摘进 facts.json，渲染一支 30 秒讲解片，最后把画面上的每一行和 README 原文逐条对照](media/demo-post-quantum.gif)](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pq-tracker-demo-preview.mp4)
+
+▶ [看带声音的 30 秒 MP4](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pq-tracker-demo-preview.mp4) · [怎么做出来的：提示词、事实清单、场景文件](examples/post-quantum-tracker/README.md)
+用 Claude Code 根据同一作者的 [Post-Quantum Blockchains](https://github.com/Balance0014/post-quantum-blockchains)（区块链抗量子进度表）的 README 制作。
+
+一行命令同时装到 Claude Code 和 Codex：
+
+```bash
+npx skills add https://github.com/Balance0014/source-to-explainer-video/tree/skill-only -g -a claude-code codex -y
+```
+
+然后对 Agent 说：“用 source-to-motion 把 https://github.com/你/你的仓库 做成 30 秒讲解视频。”Python 依赖和 FFmpeg 见下面的[直接使用](#直接使用)。
+
+## 它是什么、给谁用、和同类有什么不同
+
+- **是什么**：开源的 Agent Skill，一份 `SKILL.md` 工作流加几支小 Python 脚本。Agent 读取 GitHub 仓库、网站、PDF、Word 或简报，写出 `facts.json`，编写动画，用本机 FFmpeg 渲染 H.264 MP4。不是云端视频服务。
+- **给谁用**：开源维护者、独立开发者、开发工具团队，需要发布视频、README 视频或社媒短片，又要求视频里说的话和文档一致。
+- **不同在哪**：画面上每个产品词和数字都是 `facts.json` 里的 `display`，绑定一段原文。原文片段在抽取的资料里找不到、或显示的数字不在原文里，`scripts/verify.py` 就报错。动画按这个产品的真实工作方式来写，不套模板，可编辑的场景文件归你。不上传任何东西，脚本不调用任何模型 API。
+
+## 样片一览
 
 [![四支内容驱动短片的动态片段](media/showreel.gif)](examples/director-tests/README.md)
 
 [看新版内容驱动样片](examples/director-tests/README.md) · [看第一代 GitHub 样片](examples/SHOWCASE.md) · [看中文仪表盘](https://github.com/Balance0014/source-to-explainer-video/releases/download/showcase-media/pulse-atlas-zh-preview.mp4)
 
-[第一代六个 GitHub 案例图集](examples/SHOWCASE.md)保留供对照。
-
 [新版五条内容驱动样片](examples/director-tests/README.md)分别表现依赖关系遍历、文件进入 SQL 查询、设备建立私有连接、开发者信号形成机会，以及递归代码搜索。原有六个 GitHub 案例虽然中心物体不同，仍共用一套周边面板布局；它们保留为第一代对照，不能单独证明 Skill 已具备广泛的视觉风格能力。
 
-你使用自己的 Codex/模型额度；Python 和 FFmpeg 在你的电脑上渲染。仓库没有托管渲染服务，也不需要把 API Key 交给仓库作者。可选的 AI 背景图同样使用你自己的工具额度。
+你使用自己的 Claude Code / Codex 额度；Python 和 FFmpeg 在你的电脑上渲染。仓库没有托管渲染服务，也不需要把 API Key 交给仓库作者。可选的 AI 背景图同样使用你自己的工具额度。
 
 ## 直接使用
 
-需要 Python 3.10+、FFmpeg，以及能运行本地 Python 的 Codex。用 [skills CLI](https://www.skills.sh/docs/cli) 安装**同一个仓库**里的轻量 `skill-only` 分支；主分支继续展示样片。安装包约 0.3 MB，不会把 MP4 案例一并装进你的 Skill 目录：
+需要 Python 3.10+、FFmpeg，以及 Claude Code、Codex 或其他能运行本地 Python 的 Agent。用 [skills CLI](https://www.skills.sh/docs/cli) 安装**同一个仓库**里的轻量 `skill-only` 分支；主分支继续展示样片。安装包不到 0.5 MB，不会把 MP4 案例一并装进你的 Skill 目录。下面这行同时装给 Claude Code 和 Codex，只装一个就写 `-a claude-code` 或 `-a codex`：
 
 ```bash
-npx skills add https://github.com/Balance0014/source-to-explainer-video/tree/skill-only -g -a codex -y
+npx skills add https://github.com/Balance0014/source-to-explainer-video/tree/skill-only -g -a claude-code codex -y
 ```
 
-CLI 会显示安装位置；随后在该目录安装 `requirements.txt`，并确认 FFmpeg 可用：
+CLI 会显示安装位置（例如 `~/.agents/skills/source-to-motion`）；在该目录安装依赖，并确认 FFmpeg 可用。新版样片用的浏览器渲染还需要给 Playwright 装 Chromium：
 
 ```bash
+python3 -m pip install -r requirements-browser.txt
+python3 -m playwright install chromium
 ffmpeg -version
 ```
 
-新开 Codex 对话，给它链接和语言要求：
+新开对话，给它链接和语言要求：
 
-> 用 $source-to-motion 把这个 GitHub 项目做成 12 秒中文动态短片：https://github.com/astral-sh/uv。画面要有独立创意，数字和比较必须有原文依据，交付 MP4 和可编辑工程。
+> 用 source-to-motion 把这个 GitHub 项目做成 12 秒中文动态短片：https://github.com/astral-sh/uv。画面要有独立创意，数字和比较必须有原文依据，交付 MP4 和可编辑工程。
 
-也可以输入本地 PDF、Word、产品网站或简报。想做英文视频就写“输出英文”；没有指定语言时，默认跟随资料的主要语言。**每支视频用一种清楚的主语言**；只有明确需要双语字幕时才做双语布局。
+在 Codex 里也可以写 `$source-to-motion` 直接调用。也可以输入本地 PDF、Word、产品网站或简报。想做英文视频就写“输出英文”；没有指定语言时，默认跟随资料的主要语言。**每支视频用一种清楚的主语言**；只有明确需要双语字幕时才做双语布局。
 
 ## 它实际提供什么
 
@@ -121,4 +140,4 @@ python3 scripts/render_browser.py --scene examples/director-tests/uv/scene.html 
 python3 -m unittest discover -s tests -v
 ```
 
-仓库代码使用 MIT 许可；[中文样片字库](assets/fonts/OFL.txt)使用 SIL Open Font License 1.1。uv 示例资料归属于 [Astral 的 uv 项目](https://github.com/astral-sh/uv)，本仓库的 uv 视频是非官方演示。
+仓库代码使用 MIT 许可；[中文样片字库](assets/fonts/OFL.txt)使用 SIL Open Font License 1.1。uv 示例资料归属于 [Astral 的 uv 项目](https://github.com/astral-sh/uv)，本仓库的 uv 视频是非官方演示。抗量子演示片里的各条链图标归各项目所有，出处见 [`SOURCES.json`](examples/post-quantum-tracker/icons/SOURCES.json)，不在 MIT 许可范围内。
